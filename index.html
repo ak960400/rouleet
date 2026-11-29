@@ -557,6 +557,62 @@ body.drg .stb .hs{pointer-events:auto!important}
 .stb .hs::after{background:transparent!important;box-shadow:none!important}
 .stb .hs.has::after{display:none}
 .stb .hs::after,.stb .hs:hover::after,.stb .hs.prs::after{display:none!important}
+
+/* v10: 설정 화면이 열려 있어도 모드 버튼은 눌리게 (숨은 기능용) */
+#czModeBtn{position:relative;z-index:9}
+
+/* ===== v11 ===== */
+#hxGame,#goGame{order:-1}
+/* 기계 색 톤 (1 블루 · 2 골드 · 3 레드 · 4 퍼플) */
+.cz{--mc:#ff3b5c}
+.cz[data-m="0"]{--mc:#3b82ff;background:radial-gradient(130% 90% at 50% 20%,#2a63e6 0%,#12328f 42%,#050e33 100%)}
+.cz[data-m="0"].m-sec{background:radial-gradient(130% 100% at 50% 10%,#1e4478 0%,#0e2444 55%,#050c19 100%)}
+.cz[data-m="1"]{--mc:#ffc83a;background:radial-gradient(130% 90% at 50% 20%,#d99a16 0%,#8a5507 42%,#2b1802 100%)}
+.cz[data-m="1"].m-sec{background:radial-gradient(130% 100% at 50% 10%,#6d5a10 0%,#3a3008 55%,#171302 100%)}
+.cz[data-m="2"]{--mc:#ff3b5c}
+.cz[data-m="2"].m-sec{background:radial-gradient(130% 100% at 50% 10%,#6e1a32 0%,#3a0a1a 55%,#17030a 100%)}
+.cz[data-m="3"]{--mc:#b25bff;background:radial-gradient(130% 90% at 50% 20%,#9a3ce0 0%,#56189a 42%,#1c0538 100%)}
+.cz[data-m="3"].m-sec{background:radial-gradient(130% 100% at 50% 10%,#4a1f70 0%,#27103e 55%,#100618 100%)}
+.cz .led{border-color:color-mix(in srgb,var(--mc) 75%,#000);box-shadow:inset 0 2px 8px rgba(0,0,0,.9),0 0 10px color-mix(in srgb,var(--mc) 45%,transparent)}
+.cz .hcrow{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px;align-items:center;min-height:0}
+.cz .mbadge{font:700 11px Oswald,sans-serif;letter-spacing:2px;padding:3px 12px;border-radius:99px;color:#fff;cursor:pointer;background:color-mix(in srgb,var(--mc) 35%,#0a0410);border:1.5px solid var(--mc);box-shadow:0 0 10px color-mix(in srgb,var(--mc) 60%,transparent);white-space:nowrap}
+.cz .hc{display:flex;align-items:center;gap:3px;white-space:nowrap}
+.cz .hc em{font:700 10px Oswald,sans-serif;font-style:normal;letter-spacing:1px;margin-right:2px}.cz .hc.hot em{color:#ffb347}.cz .hc.cold em{color:#7cc8ff}
+.cz .hc span{min-width:22px;height:clamp(17px,5vh,22px);padding:0 3px;display:grid;place-items:center;border-radius:4px;font:700 clamp(10px,3vh,13px)/1 Oswald,sans-serif;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.cz .hc .r,.mroom .r{background:#c8102e}.cz .hc .b,.mroom .b{background:#141414;box-shadow:inset 0 0 0 1px #555}.cz .hc .g,.mroom .g{background:#14a05a}
+.cz-room{position:absolute;inset:0;z-index:6;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(6px,1.6vh,12px);padding:clamp(8px,2vh,16px) 16px;background:radial-gradient(120% 90% at 50% 30%,#1c0a26,#06020b);text-align:center}
+.cz-room[hidden]{display:none}
+.cz-room h2{margin:0;font:700 clamp(16px,4.6vh,24px) Oswald,sans-serif;letter-spacing:6px;color:#ffd84a;text-shadow:0 0 12px rgba(255,216,74,.5)}
+.cz-room .pk-row{display:flex;justify-content:center;align-items:center;gap:12px}.cz-room .mnote{font-size:11px;color:#bdb0d0}
+.mrooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.4vw,14px);min-height:0}
+.mroom{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(3px,1vh,8px);padding:clamp(6px,1.8vh,12px);border-radius:16px;border:2px solid var(--mc);background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 30%,#0b0610),#0b0610 72%);box-shadow:0 0 18px color-mix(in srgb,var(--mc) 50%,transparent),inset 0 1px 0 rgba(255,255,255,.18);color:#fff;font:inherit;cursor:pointer;text-align:left;min-height:0;overflow:hidden;transition:transform .15s}
+.mroom:hover{transform:translateY(-2px)}.mroom.cur{box-shadow:0 0 0 2px #ffd84a,0 0 22px color-mix(in srgb,var(--mc) 70%,transparent)}
+.mroom .mh{display:flex;justify-content:space-between;align-items:center}
+.mroom small{font:600 10px Oswald,sans-serif;letter-spacing:3px;color:var(--mc)}.mroom .mh i{font:700 9px Oswald,sans-serif;font-style:normal;letter-spacing:1px;color:#241a00;background:#ffd84a;border-radius:99px;padding:1px 6px}
+.mroom b{font:700 clamp(15px,4.6vh,24px)/1 Oswald,sans-serif;letter-spacing:3px;color:#fff;text-shadow:0 0 10px var(--mc)}
+.mroom .ml{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:start;min-height:0}
+.mroom .big{width:clamp(30px,10vh,48px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 clamp(14px,5vh,22px)/1 Oswald,sans-serif;box-shadow:0 0 0 2px #ffd84a,0 0 12px rgba(255,216,74,.55)}
+.mroom .rn15{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.mroom .rn15 span{height:clamp(15px,5vh,24px);display:grid;place-items:center;border-radius:4px;font:700 clamp(9px,2.9vh,13px)/1 Oswald,sans-serif}
+.cz:has(#czRoom:not([hidden])) .cz-top{visibility:hidden}
+.mroom .ml{grid-template-columns:1fr!important;grid-template-rows:auto minmax(0,1fr);justify-items:center;gap:clamp(4px,1.4vh,10px)!important}
+.mroom .big{width:clamp(36px,15vh,66px)!important;font-size:clamp(16px,7vh,30px)!important}
+.mroom .rn15{width:100%;align-content:start}.mroom .rn15 span{height:clamp(18px,7.5vh,32px)!important;font-size:clamp(10px,3.6vh,15px)!important}
+.mroom .mt{display:flex;justify-content:space-between;align-items:center;gap:4px;font:600 clamp(9px,2.6vh,11px) Oswald,sans-serif;letter-spacing:1px;color:#d9cfe6}
+.mroom .mt em{font-style:normal;padding:3px 10px;border-radius:99px;color:#241a00;background:linear-gradient(180deg,#fff3c4,#ffd84a);letter-spacing:2px}
+
+/* v11 당첨: 번쩍임 없이 금빛이 은은하게 퍼졌다 사라짐. 금액 클수록 더 밝고 길게 */
+.czflash{display:none!important}
+.czglow{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;--ga:.3;background:radial-gradient(85% 75% at 50% 16%,rgba(255,214,90,var(--ga)),rgba(255,170,40,calc(var(--ga)*.35)) 45%,transparent 76%);box-shadow:inset 0 0 120px rgba(255,200,60,calc(var(--ga)*.9))}
+.czglow[hidden]{display:none}.czglow.t1{--ga:.2}.czglow.t2{--ga:.28}.czglow.t3{--ga:.38}.czglow.t4{--ga:.5}
+.czglow.go{animation:cglow var(--gd,4800ms) ease-in-out forwards}
+@keyframes cglow{0%{opacity:0}20%{opacity:1}55%{opacity:.82}75%{opacity:1}100%{opacity:0}}
+.czwin.go .cw-amt{animation:cwpop .6s cubic-bezier(.2,1.4,.4,1),cwbr 1.8s .6s ease-in-out infinite}
+@keyframes cwbr{50%{filter:drop-shadow(0 0 24px rgba(255,200,40,1)) drop-shadow(0 3px 2px #000)}}
+.cw-amt.done{animation:cwdone .7s cubic-bezier(.2,1.5,.4,1)!important}@keyframes cwdone{40%{transform:scale(1.12)}}
+.czwin.t3 .cw-amt{font-size:clamp(46px,18vh,112px)!important}.czwin.t4 .cw-amt{font-size:clamp(52px,21vh,128px)!important}
+.czwin.t4 .cw-ban{background:linear-gradient(90deg,#6a4a00,#e0a800,#6a4a00);color:#fff8d0}
+@media(prefers-reduced-motion:reduce){.czglow.go,.czwin.go .cw-amt{animation:none}.czglow.go{opacity:.6}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -573,7 +629,7 @@ body.drg .stb .hs{pointer-events:auto!important}
    <button class="hx-card" id="hxGame"><svg viewBox="0 0 300 120" aria-hidden="true"><g transform="translate(70 60)"><circle r="54" fill="#1a0a12" stroke="#ffd84a" stroke-width="2"/><circle r="44" fill="none" stroke="#c8102e" stroke-width="16" stroke-dasharray="7 7"/><circle r="44" fill="none" stroke="#111" stroke-width="16" stroke-dasharray="7 7" stroke-dashoffset="7"/><circle r="26" fill="#5a3410"/><circle r="8" fill="#ffd84a"/><circle cx="30" cy="-30" r="5" fill="#fff"/></g>
      <g transform="translate(175 30)"><rect width="110" height="62" rx="8" fill="#11603e" stroke="#e9c46a" stroke-width="2"/><g fill="#c8102e"><rect x="8" y="8" width="18" height="14"/><rect x="48" y="8" width="18" height="14"/><rect x="28" y="26" width="18" height="14"/><rect x="68" y="26" width="18" height="14"/><rect x="8" y="44" width="18" height="12"/><rect x="88" y="44" width="16" height="12"/></g><g fill="#111"><rect x="28" y="8" width="18" height="14"/><rect x="68" y="8" width="18" height="14"/><rect x="8" y="26" width="18" height="14"/><rect x="48" y="26" width="18" height="14"/><rect x="28" y="44" width="18" height="12"/><rect x="48" y="44" width="38" height="12"/></g></g>
      <g transform="translate(205 102)"><circle r="12" fill="#c4122f" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/><circle cx="28" r="12" fill="#1d4fd8" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/><circle cx="56" r="12" fill="#1b1b1b" stroke="#ffd84a" stroke-width="3" stroke-dasharray="4 4"/></g></svg>
-     <small>PLAY</small><b>게임 모드</b><span>가로 화면 가상 룰렛 · 영역/섹타 베팅 · $1,000로 시작</span><i>ENTER</i></button>
+     <small>PLAY</small><b>게임 모드</b><span>룰렛 기계 4대 · 영역/섹타 베팅 · $1,000로 시작</span><i>ENTER</i></button>
   </div>
   <p class="hx-note">가상 달러 · 현금 가치 없음</p>
  </div>
@@ -760,7 +816,7 @@ body.drg .stb .hs{pointer-events:auto!important}
     <div class="led win"><small>WIN</small><b id="eWin">$0</b></div>
     <div class="cz-tb"><button class="ebtn sm" id="czWBtn" aria-label="휠 종류 바꾸기">미국식</button><button class="ebtn sm" id="czSpdBtn" aria-label="휠 속도"><b>휠</b><small>정상</small></button><button class="ebtn sm" id="czStatBtn">통계</button><button class="ebtn sm" id="czPredBtn">예측</button><button class="ebtn sm" id="czModeBtn">모드</button><button class="ebtn sm sndBtn" type="button">소리 켬</button><button class="ebtn sm" id="czExit">나가기</button></div>
   </div>
-  <div class="estat go" id="eStat">PLACE YOUR BETS</div>
+  <div class="hcrow"><button class="mbadge" id="eMach" aria-label="기계 바꾸기">M1 · BLUE</button><div class="hc hot" id="eHot"></div><div class="estat go" id="eStat">PLACE YOUR BETS</div><div class="hc cold" id="eCold"></div></div>
   <div class="cz-main">
     <div class="cz-board" id="bZone"><svg id="rtrack" viewBox="0 0 1000 430" role="group" aria-label="영역 베팅 트랙. 숫자를 누르면 그 숫자 하나, 선을 그으면 지나간 숫자마다 칩 1개, 가운데는 프랑스식 묶음 베팅"></svg></div>
     <div class="cz-board" id="bSec"><div class="stb" id="stb" role="group" aria-label="섹타 베팅판"></div><div class="secNext" id="secNext" role="button" tabindex="0" aria-label="예측 자세히"></div><button class="toZone" id="toZone" aria-label="영역 베팅(트랙)으로"><svg viewBox="0 0 60 36" aria-hidden="true"><rect x="4" y="4" width="52" height="28" rx="14" fill="none" stroke="#ff9cc8" stroke-width="5"/><rect x="4" y="4" width="52" height="28" rx="14" fill="none" stroke="#e8364f" stroke-width="3" stroke-dasharray="5 2.5"/><path d="M17 13h12v10H17a5 5 0 0 1 0-10z" fill="#6b3290"/><path d="M31 13h12a5 5 0 0 1 0 10H31z" fill="#2c56a8"/></svg><em>TRACK</em></button></div>
@@ -779,11 +835,12 @@ body.drg .stb .hs{pointer-events:auto!important}
     </div>
     <div class="pk-row"><span class="pk-l">진행</span><div class="seg" data-g="t"><button data-v="0">일반<small>SPIN</small></button><button data-v="30">30초</button><button data-v="40">40초</button><button data-v="50">50초</button><button data-v="60">60초</button></div></div>
     <button class="ebtn spin2 pk-go" id="czStart">START</button>
-    <button class="ebtn sm" id="czPickExit">← 처음 화면으로</button>
+    <div class="pk-row"><button class="ebtn sm" id="czPickRoom">← 기계 선택</button><button class="ebtn sm" id="czPickExit">← 처음 화면으로</button></div>
   </div>
+  <div class="cz-room" id="czRoom" hidden><h2>SELECT MACHINE</h2><div class="mrooms" id="mRooms"></div><div class="pk-row"><span class="mnote">4대 모두 50초마다 계속 돌아가요 · 크레딧은 함께 써요</span><button class="ebtn sm" id="czRoomExit">← 처음 화면으로</button></div></div>
   <div class="cz-pred" id="czPred" hidden><div class="cz-predin"><div class="cz-predh"><b>예측 (게임 기록 기준)</b><button class="ebtn sm" id="czPredX">닫기 ✕</button></div><div class="cz-predg"><section class="card" id="czPS"></section><section class="card" id="czPZ"></section></div></div></div>
   <div class="cz-pred" id="czStat" hidden><div class="cz-predin st"><div class="cz-predh"><b>통계</b><button class="ebtn sm" id="czStatX">닫기 ✕</button></div><div id="czStatB"></div></div></div>
-  <div class="ersCur" id="ersCur" hidden aria-hidden="true"><svg viewBox="0 0 40 40"><g transform="rotate(-35 20 20)"><rect x="8" y="12" width="24" height="16" rx="3" fill="#ff7aa8" stroke="#3a0d1f" stroke-width="1.6"/><rect x="8" y="12" width="9" height="16" rx="3" fill="#f4f1ea" stroke="#3a0d1f" stroke-width="1.6"/><rect x="9" y="13" width="22" height="4" rx="2" fill="#fff" opacity=".45"/></g></svg></div><div class="czflash" id="czFlash" hidden></div><div class="czwin" id="czWinFx" hidden><div class="cw-amt" id="cwAmt"></div><div class="cw-ban" id="cwBan"></div></div>
+  <div class="ersCur" id="ersCur" hidden aria-hidden="true"><svg viewBox="0 0 40 40"><g transform="rotate(-35 20 20)"><rect x="8" y="12" width="24" height="16" rx="3" fill="#ff7aa8" stroke="#3a0d1f" stroke-width="1.6"/><rect x="8" y="12" width="9" height="16" rx="3" fill="#f4f1ea" stroke="#3a0d1f" stroke-width="1.6"/><rect x="9" y="13" width="22" height="4" rx="2" fill="#fff" opacity=".45"/></g></svg></div><div class="czflash" id="czFlash" hidden></div><div class="czglow" id="czGlow" hidden></div><div class="czwin" id="czWinFx" hidden><div class="cw-amt" id="cwAmt"></div><div class="cw-ban" id="cwBan"></div></div>
   <div class="cz-rot" id="czRot" hidden><div class="phone" aria-hidden="true"></div><b>폰을 가로로 돌려 주세요</b><span>게임 화면은 가로 기준이에요</span><button class="ebtn spin2" id="czLock">전체 화면 + 가로 고정</button><button class="ebtn" id="czForce">이대로 가로로 보기</button><button class="ebtn sm" id="czRotExit">← 처음 화면으로</button></div>
   <div class="ov" id="spinOv" hidden><div class="ovbox"><svg id="camDeco" aria-hidden="true"></svg><svg id="gSpinW" aria-label="돌아가는 룰렛"></svg><div class="camglow" aria-hidden="true"></div><span class="live">● LIVE · CAM 1</span><span class="hud" id="camHud">TABLE 07 · HD</span><span class="hud2">NO MORE BETS</span><div class="resb" id="resB" hidden></div></div><p class="ovmsg" id="ovMsg"></p><button class="btn gold ovbet" id="ovBet" hidden>계속 베팅</button></div>
 </div>
@@ -1006,7 +1063,7 @@ function twoSec(A){const o=[];A.secRank.forEach(r=>{if(r.pred&&!o.includes(r.pre
   const last=A.t>=0?sec(A.s[A.t]):null;[1,2,3].filter(k=>k!==last&&k!==A.ex).concat([1,2,3]).forEach(k=>{if(o.length<2&&!o.includes(k))o.push(k)});return o.slice(0,2).sort()}
 function fbZone(A){const d=A.s.slice(-30);let best=null,bc=-1;W.forEach(c=>{const z=zone9(c);const n=d.filter(x=>z.includes(x)).length;if(n>bc){bc=n;best=c}});return best}
 function zoneTop(A){const t=A.zoneRank[0];return t?t.c:fbZone(A)}
-function updNext(){const el=$('secNext');if(!el||G.mode!=='sec')return;const A=gA||analyze(G.data.slice(-WIN));if(!A||!A.s.length){el.innerHTML='';return}
+function updNext(){const el=$('secNext');if(!el||G.mode!=='sec')return;const A=gA||analyze(DAT().slice(-WIN));if(!A||!A.s.length){el.innerHTML='';return}
   el.innerHTML=`<span class="nl">NEXT</span><span class="nv"><small>섹타</small><b>${twoSec(A).join(' · ')}</b></span><span class="nv"><small>영역</small><b>${zposTxt(zoneTop(A))}</b></span>`}
 function secCardHTML(A,title){let h=`<h3>${title}</h3>`;
   if(!A.enough)return h+`<div class="bigv"><span class="unit">예측 불가 · 데이터 부족</span></div><p class="why">결과가 5개 이상 모이면 판단을 시작해요. (현재 ${A.s.length}개)</p>`;
@@ -1078,11 +1135,11 @@ function drawWheel(svg,st,game){const Wd=st.size||svg.clientWidth,H=st.size||svg
 
 /* ---------- 화면 전환 ---------- */
 let VIEW='home';
-function show(v){VIEW=v;document.body.classList.toggle('hxon',v==='home');$('hx').hidden=v!=='home';$('home').hidden=v!=='home';$('predict').hidden=v!=='predict';$('game').hidden=v!=='game';
+function show(v){try{mUp()}catch(e){}VIEW=v;document.body.classList.toggle('hxon',v==='home');$('hx').hidden=v!=='home';$('home').hidden=v!=='home';$('predict').hidden=v!=='predict';$('game').hidden=v!=='game';
   $('pHead').hidden=v!=='predict';$('gHead').hidden=v!=='game';$('homeSub').hidden=v!=='home';$('homeBtn').hidden=v==='home';
   $('modeLbl').hidden=v==='home';$('modeLbl').textContent=v==='predict'?'예측 모드':'게임 모드';
   if(v==='predict')renderP();if(v==='game')renderG();window.scrollTo(0,0);setTimeout(()=>window.fitTermX&&fitTermX(),0)}
-$('goPredict').onclick=()=>show('predict');$('goGame').onclick=()=>show('game');$('homeBtn').onclick=()=>show('home');
+$('goPredict').onclick=()=>show('predict');$('goGame').onclick=()=>{ROOM=true;show('game')};$('homeBtn').onclick=()=>show('home');
 
 /* =========================================================
    예측 모드
@@ -1148,20 +1205,38 @@ $('winSel').onchange=e=>{WIN=+e.target.value;saveP();renderP()};
    게임 모드
    ========================================================= */
 function rnd(){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}catch(e){return Math.random()}}
-const CHIPS=[[1,'$1','#ece6d6'],[2,'$2','#8d99a6'],[5,'$5','#c4122f'],[10,'$10','#1d4fd8'],[50,'$50','#e0701a'],[100,'$100','#1b1b1b'],[500,'$500','#6b21a8']];
-const G={type:'us',bal:1000,data:[],net:0,spins:0,wins:0,last:null,mode:null,spd:'n',tm:0};
-try{const g=JSON.parse(localStorage.getItem('rgame2')||'null');if(g)Object.assign(G,g)}catch(e){}
-const saveG=()=>{try{localStorage.setItem('rgame2',JSON.stringify(G))}catch(e){}};
-let chip=5,ERASE=false,CB={v:0,t:0,o:0,j:0},SPB=0,SPID=0,CALLP={},TM={end:0,id:0,l5:false},secB={1:0,2:0,3:0},numB={},exB={},GH=null,log=[],spinning=false,gA=null;
+const CHIPS=[[1,'$1','#ece6d6'],[5,'$5','#c4122f'],[10,'$10','#1d4fd8'],[50,'$50','#e0701a'],[100,'$100','#1b1b1b'],[500,'$500','#6b21a8'],[1000,'$1K','#d9a521']];
+const G={type:'us',bal:1000,data:[],net:0,spins:0,wins:0,last:null,mode:null,spd:'n',tm:30,tmv:10};
+try{const g=JSON.parse(localStorage.getItem('rgame2')||'null');if(g){Object.assign(G,g);if(g.tmv!==10){G.tm=30;G.tmv=10}}}catch(e){}/* v10: 진행 기본값 = 시간제 30초 */
+/* v11: 룰렛 기계 4대. 기계마다 번호 기록 · 베팅 · REPEAT 따로, 크레딧은 공유 */
+const MC=[{nm:'BLUE',c:'#3b82ff'},{nm:'GOLD',c:'#ffc83a'},{nm:'RED',c:'#ff3b5c'},{nm:'PURPLE',c:'#b25bff'}],SECRET=[1e5,1e6,1e7,5e7],TICK=50000;
+if(!Array.isArray(G.M)||G.M.length!==4){const now=Date.now(),c0=G.cur|0;G.M=[0,1,2,3].map(i=>({data:i===c0?(G.data||[]).slice(-500):[],last:i===c0?G.last:null,bets:null,t:now}));G.cur=c0}
+G.cur=Math.max(0,Math.min(3,G.cur|0));G.data=G.M[G.cur].data;G.last=G.M[G.cur].last;
+const saveG=()=>{try{if(typeof spinning!=='undefined'&&spinning)return;const m=G.M[G.cur];m.data=G.data;m.last=G.last;if(typeof betSnap==='function')m.bets=betSnap();localStorage.setItem('rgame2',JSON.stringify({...G,data:[],last:null}))}catch(e){}};
+let ROOM=false,chip=5,ERASE=false,CB={v:0,t:0,o:0,j:0},SPB=0,SPID=0,CALLP={},TM={end:0,id:0,l5:false},secB={1:0,2:0,3:0},numB={},exB={},GH=null,log=[],spinning=false,gA=null;
 const GW={g:null};
+{const b=G.M[G.cur].bets;if(b){secB={1:0,2:0,3:0,...b.sec};numB={...b.num};exB=JSON.parse(JSON.stringify(b.ex||{}));CB={v:0,t:0,o:0,j:0,...b.cb}}}
+function betSnap(){return{sec:{...secB},num:{...numB},ex:JSON.parse(JSON.stringify(exB)),cb:{...CB}}}
+const betSum=b=>b?(b.sec[1]+b.sec[2]+b.sec[3])+Object.values(b.num||{}).reduce((t,v)=>t+v,0)+Object.values(b.ex||{}).reduce((t,x)=>t+x.a,0):0;
+const reserved=()=>G.M.reduce((t,m,i)=>i===G.cur?t:t+betSum(m.bets),0);
+/* 유럽식에선 00 기록은 보이기만 하고 예측·통계에서 뺌 */
+const DAT=()=>G.type==='us'?G.data:G.data.filter(x=>x!==37);
+const rN=()=>Math.floor(rnd()*(G.type==='us'?38:37));
+const PLAY=()=>VIEW==='game'&&!ROOM;
+/* 내가 없어도 4대 모두 50초마다 계속 돌아감 (앱이 꺼져 있던 시간도 다시 켜면 채움) */
+function mUp(){const now=Date.now();let ch=false;G.M[G.cur].data=G.data;G.M.forEach((m,i)=>{if(i===G.cur&&PLAY()){m.t=now;return}
+  if(!m.data.length){for(let j=0;j<50;j++)m.data.push(rN());ch=true}
+  const k=Math.floor((now-m.t)/TICK);if(k>0){for(let j=0;j<Math.min(k,300);j++)m.data.push(rN());m.t+=k*TICK;ch=true;if(m.data.length>500)m.data.splice(0,m.data.length-500)}});
+  if(ch)saveG();return ch}
+let saveT=0;const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(saveG,300)};
 const zCost=a=>a*9;
 const sumNum=()=>Object.values(numB).reduce((t,v)=>t+v,0);
 const sumEx=()=>Object.values(exB).reduce((t,x)=>t+x.a,0);
 const totalBet=()=>secB[1]+secB[2]+secB[3]+sumNum()+sumEx();
-const avail=()=>G.bal-totalBet();
+const avail=()=>G.bal-totalBet()-reserved();
 const fmtS=v=>'$'+(v>=1e4?Math.round(v/1e3)+'K':v>=1000?(Math.round(v/100)/10)+'K':v);
 function zoneStakes(){return numB}
-const CEDGE={1:'#3a6fd8',2:'#c4122f',5:'#ffffff',10:'#ffd84a',50:'#ffffff',100:'#ffd84a',500:'#ffd84a'};
+const CEDGE={1:'#3a6fd8',2:'#c4122f',5:'#ffffff',10:'#ffd84a',50:'#ffffff',100:'#ffd84a',500:'#ffd84a',1000:'#1b1b1b'};
 const TIERC=['','#3b82f6','#a855f7','#ffd84a','#ff2d55','#ffffff'];
 const chipEdge=v=>{let e=CEDGE[1];for(const[x]of CHIPS)if(v>=x)e=CEDGE[x];return e};
 const chipN=v=>{let b=1;for(const[x]of CHIPS)if(v>=x)b=x;return Math.max(1,Math.min(4,Math.ceil(v/b-1e-9)))};
@@ -1180,7 +1255,7 @@ function flyChip(toEl,a,delay=0){if(!toEl)return;const t=toEl.getBoundingClientR
   for(let i=0;i<=10;i++){const u=i/10,x=(1-u)*(1-u)*x0+2*u*(1-u)*mx+u*u*x1,y=(1-u)*(1-u)*y0+2*u*(1-u)*my+u*u*y1;kf.push({transform:`translate(${x}px,${y}px) scale(${1+.25*Math.sin(Math.PI*u)-.35*u}) rotateX(${u*540}deg)`,offset:u})}
   kf.push({transform:`translate(${x1}px,${y1}px) scale(.72) rotateX(540deg)`,offset:1});kf.splice(10,1);
   const an=d.animate(kf,{duration:560,delay,easing:'cubic-bezier(.35,.1,.3,1)',fill:'both'});
-  an.onfinish=()=>{d.remove();clack();hap(20);toEl.classList.remove('land');void toEl.getBoundingClientRect();toEl.classList.add('land');setTimeout(()=>toEl.classList.remove('land'),500)}}
+  an.onfinish=()=>{d.remove();clack();hap(32,255);toEl.classList.remove('land');void toEl.getBoundingClientRect();toEl.classList.add('land');setTimeout(()=>toEl.classList.remove('land'),500)}}
 /* 남은 코인: 베팅하는 순간 줄고, 당첨되면 늘어남 (숫자가 굴러가며 바뀜) */
 let balShown=null;
 function setBal(v){const el=$('eCr')||$('gBal');if(!el)return;cancelAnimationFrame(el._r);
@@ -1235,7 +1310,7 @@ function wheelBase(svg,opt){const Wd=svg.clientWidth,H=svg.clientHeight;const S=
     ${Array.from({length:5},(_,i)=>`<circle class="trl" r="${S*.02*(1-i*.13)}" fill="#fff" opacity="0" pointer-events="none"/>`).join("")}
     <circle id="sball" r="${S*.022}" fill="url(#${id}ball)" stroke="#6f6f6f" stroke-width=".8" visibility="hidden" filter="url(#${id}sh)"/>`;
   svg.innerHTML=d+g;return geo}
-function buildGW(){setWheel(G.type);const geo=wheelBase($('gWheel'),{bet:true,last:G.data.length?G.data[G.data.length-1]:null});GW.g=geo;if(geo){updMarks();hubTxt()}}
+function buildGW(){setWheel(G.type);const geo=wheelBase($('gWheel'),{bet:true,last:DAT().length?DAT()[DAT().length-1]:null});GW.g=geo;if(geo){updMarks();hubTxt()}}
 function hubTxt(){const t=$('ghubT');if(t)t.textContent=spinning?'…':'SPIN'}
 function updMarks(){if(!GW.g)return;const{cx,cy,R,S}=GW.g,ang=i=>(i/N)*2*Math.PI-Math.PI/2,pt=(r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
   const zs=zoneStakes();let m='';Object.keys(zs).forEach(k=>{const n=+k,[x,y]=pt(R*.925,ang(POS[n]));const cc=chipCol(zs[n]),rr=S*.027;m+=`<g pointer-events="none"><circle cx="${x}" cy="${y+S*.004}" r="${rr}" fill="#000" opacity=".45"/><circle cx="${x}" cy="${y}" r="${rr}" fill="${cc}"/><circle cx="${x}" cy="${y}" r="${rr*.82}" fill="none" stroke="#f7f1e1" stroke-width="${rr*.32}" stroke-dasharray="${rr*.5} ${rr*.5}"/><circle cx="${x}" cy="${y}" r="${rr*.6}" fill="${cc}" stroke="rgba(255,255,255,.8)" stroke-width="1"/><text x="${x}" y="${y}" font-family="Oswald" font-weight="700" font-size="${S*.019}" text-anchor="middle" dominant-baseline="central" fill="${lightC(cc)?'#241a00':'#fff'}">${fmtS(zs[n])}</text></g>`});
@@ -1256,13 +1331,13 @@ function updTable(){const zs={};if(gA&&gA.zoneRank[0])zoneOf(gA.zoneRank[0].c).f
   document.querySelectorAll('#gTable [data-s]').forEach(b=>{const k=+b.dataset.s;b.querySelector('i')?.remove();b.classList.toggle('rec',rs===k);if(secB[k]){const i=document.createElement('i');i.textContent=fmtS(secB[k]);const c=chipCol(secB[k]);i.style.setProperty('--c',c);if(lightC(c)){i.style.color='#241a00';i.style.textShadow='none'}b.appendChild(i)}})}
 
 function renderRack(){$('rack').innerHTML=$('rack2').innerHTML=CHIPS.map(([v,l,c])=>`<button class="cbtn ${v===chip?'sel':''}" data-v="${v}" style="--c:${c};--e:${CEDGE[v]};${lightC(c)?'color:#241a00;text-shadow:none':''}" ${(v>avail()&&v!==chip)||spinning?'disabled':''} aria-label="칩 ${l}">${l}</button>`).join('')}
-function renderBets(){gA=gA||analyze(G.data.slice(-WIN));
+function renderBets(){gA=gA||analyze(DAT().slice(-WIN));
   const nk=Object.keys(numB);$('zList').innerHTML=nk.length?`<span>숫자 베팅 ${nk.length}개: ${nk.map(k=>lab(+k)+'('+fmtS(numB[k])+')').join(' ')}</span>`:'';
   $('betSum').innerHTML=`<span>총 베팅 <b class="num">${fmt(totalBet())}</b></span><span>남은 코인 <b class="num">${fmt(avail())}</b></span>`;
   setBal(avail());$('gHold').textContent=totalBet()?` · 베팅 중 ${fmt(totalBet())}`:'';
   ['betClear','betUndo','recSec','recZone','gType'].forEach(id=>$(id).disabled=spinning);
   $('rebet').disabled=spinning||!G.last;$('recSec').disabled=spinning||!gA.secRank[0];$('recZone').disabled=spinning||!gA.zoneRank[0];
-  $('refillRow').hidden=!(G.bal<1&&!totalBet()&&!spinning);renderRack();updTable();updMarks();hubTxt();updTerm()}
+  $('refillRow').hidden=!(avail()<1&&!totalBet()&&!spinning);renderRack();updTable();updMarks();hubTxt();updTerm();saveSoon()}
 let eLastWin=0,eState='go';
 /* ---- 섹타 베팅판: 위에 1-12/13-24/25-36, 아래 숫자판 (0·00은 왼쪽) ---- */
 const tierOf=v=>v>=1000?5:v>=500?4:v>=100?3:v>=50?2:v>=10?1:0;
@@ -1357,25 +1432,31 @@ function updTrack(){if($('rtrack').dataset.t!==G.type)buildTrack();const zs=new 
   {const hs=G.data.slice(-51,-1).reverse();$('eHist').innerHTML=hs.map((n,i)=>(i===30?'<span class="sep"></span>':'')+`<span class="${col(n)}">${lab(n)}</span>`).join('')}
   {const hl=$('hLast');hl.className='hlast '+(ln!=null?col(ln):'');hl.textContent=ln!=null?lab(ln):'–';const S=gStats(),oe=S.od+S.ev;
    $('hStat').innerHTML=S.n?`<span><b class="r">R ${pc(S.r,S.n)}%</b> <b class="k">B ${pc(S.b,S.n)}%</b> <b class="g">${G.type==='us'?'0·00':'0'} ${pc(S.z,S.n)}%</b> · 홀 ${pc(S.od,oe)}% 짝 ${pc(S.ev,oe)}%</span><span><b class="h">HOT ${S.hot.slice(0,3).map(lab).join(' ')}</b> · <b class="c">COLD ${S.cold.slice(0,3).map(lab).join(' ')}</b></span>`:'<span>통계</span><span>기록 없음</span>'}
+  {const S=gStats(),sp=n=>`<span class="${col(n)}">${lab(n)}</span>`;$('eHot').innerHTML='<em>HOT</em>'+S.hot.slice(0,4).map(sp).join('');$('eCold').innerHTML='<em>COLD</em>'+S.cold.slice(0,4).map(sp).join('');$('eMach').textContent=`M${G.cur+1} · ${MC[G.cur].nm}`}
   ['eClr','eDbl'].forEach(id=>$(id).disabled=spinning||!totalBet());$('eUndo').disabled=spinning||!log.length;$('eErs').disabled=spinning||(!totalBet()&&!ERASE);if(ERASE&&!totalBet()&&!spinning)setTimeout(()=>setErase(false),0);$('eRep').disabled=spinning||!G.last}
 function trackPreview(ns){document.querySelectorAll('#rtrack .c.pv').forEach(g=>g.classList.remove('pv'));if(!ns)return;ns.forEach(x=>document.querySelector(`#rtrack .c[data-n="${x}"]`)?.classList.add('pv'))}
 function updTerm(){updTrack();updStb();updNext();const rs=null;
   $('eBet').textContent=fmt(SPB||totalBet());$('eWin').textContent=fmt(eLastWin);
-  const broke=G.bal<1&&!totalBet()&&!spinning,st=$('eStat');st.className='estat '+(spinning?'stop':eState);
+  const broke=avail()<1&&!totalBet()&&!spinning,st=$('eStat');st.className='estat '+(spinning?'stop':eState);
   st.innerHTML=spinning?'NO MORE BETS':TM.l5&&TM.id?'LAST BETS':broke?'NO CREDIT · <button class="ebtn sm" id="czRefill">REFILL $1,000</button>':ERASE?'ERASER':eState==='won'?`WINNER · ${fmt(eLastWin)}`:'PLACE YOUR BETS';
   if(broke)$('czRefill').onclick=()=>$('refill').click();
-  if(!spinning&&$('czCamW').dataset.k!==G.type+':'+(G.data.length?G.data[G.data.length-1]:'')){$('czCamW').dataset.k=G.type+':'+(G.data.length?G.data[G.data.length-1]:'');drawWheel($('czCamW'),{size:200,center:G.data.length?G.data[G.data.length-1]:null,label:''},false)}
+  if(!spinning&&$('czCamW').dataset.k!==G.type+':'+(G.data.length?G.data[G.data.length-1]:'')){$('czCamW').dataset.k=G.type+':'+(G.data.length?G.data[G.data.length-1]:'');drawWheel($('czCamW'),{size:200,center:DAT().length?DAT()[DAT().length-1]:null,label:''},false)}
   document.querySelectorAll('#eterm .es').forEach(b=>{const k=+b.dataset.s;b.disabled=spinning;b.querySelector('.rc')?.remove();if(rs===k){const r=document.createElement('span');r.className='rc';r.textContent='추천';b.appendChild(r)}
     const sk=b.querySelector('.stk');sk.innerHTML='';if(secB[k]){const i=document.createElement('i');i.textContent=fmtS(secB[k]);const c=chipCol(secB[k]);i.style.setProperty('--c',c);if(lightC(c)){i.style.color='#241a00';i.style.textShadow='none'}sk.appendChild(i)}})}
 /* 창이 닫힌 뒤 베팅판에서 당첨 칸이 반짝임 */
 function markWin(n){[`#rtrack .c[data-n="${n}"]`,`#stb [data-n="${n}"]`,`#stb [data-s="${sec(n)}"]`].forEach((q,i)=>{if(i===2&&!(n>=1&&n<=36))return;const hc=document.querySelector(q);if(hc){hc.classList.remove('hitc');void hc.getBoundingClientRect();hc.classList.add('hitc');setTimeout(()=>hc.classList.remove('hitc'),3400)}})}
 /* 당첨 연출: 위 가운데 큰 금색 숫자가 올라감 + CONGRATULATIONS 배너 + 종소리 + 영어 안내 */
-function celebrate(w,n){const fx=$('czWinFx'),am=$('cwAmt');markWin(n);setBal(avail());winSound();annc('Congratulations!',700);
-  try{navigator.vibrate&&navigator.vibrate([60,40,120,40,200])}catch(e){}
-  $('cwBan').textContent=`CONGRATULATIONS · YOU WON ${fmt(w)}`;fx.hidden=false;fx.classList.remove('go');void fx.offsetWidth;fx.classList.add('go');fx.querySelectorAll('.coin').forEach(c=>c.remove());if(!RM()){for(let i=0;i<28;i++){const c=document.createElement('span'),an=Math.PI*(.05+.9*rnd()),d=90+rnd()*260;c.className='coin';c.style.setProperty('--dx',(Math.cos(an)*d*(rnd()<.5?-1:1)).toFixed(0)+'px');c.style.setProperty('--dy',(Math.sin(an)*d*.7-40+rnd()*120).toFixed(0)+'px');c.style.animationDelay=(rnd()*.5).toFixed(2)+'s';fx.appendChild(c)}const fl=$('czFlash');fl.hidden=true;void fl.offsetWidth;fl.hidden=false;setTimeout(()=>fl.hidden=true,1300)}
-  const t0=performance.now(),D=RM()?0:2600;cancelAnimationFrame(fx._r);
-  const st=now=>{const u=D?Math.min((now-t0)/D,1):1,e=1-(1-u)**2.4;am.textContent='$'+(w*e).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});if(u<1)fx._r=requestAnimationFrame(st)};fx._r=requestAnimationFrame(st);
-  clearTimeout(fx._t);fx._t=setTimeout(()=>{fx.hidden=true;fx.classList.remove('go')},4800)}
+let WIN_D=2600;
+function celebrate(w,n,bet){const fx=$('czWinFx'),am=$('cwAmt'),r=w/Math.max(1,bet||w),tier=Math.min(4,(r>20?4:r>6?3:r>2.5?2:1)+(w>=1e4&&r>2.5?1:0));
+  markWin(n);setBal(avail());const D=RM()?0:2200+tier*900;WIN_D=D||2600;winSound(tier,D||2600);annc(tier>=3?'Congratulations! Big win!':'Congratulations!',900);
+  {const k=Math.max(4,Math.floor((D-300)/60)),seq=[[110+tier*35,255,220]];for(let q=0;q<k;q++)seq.push([14+tier*2,150+tier*25,46-tier*2]);seq.push([70+tier*25,255,0]);vibP(seq)}
+  fx.className='czwin t'+tier;$('cwBan').textContent=(tier>=4?'JACKPOT · ':tier>=3?'BIG WIN · ':'CONGRATULATIONS · ')+'YOU WON '+fmt(w);fx.hidden=false;void fx.offsetWidth;fx.classList.add('go');
+  fx.querySelectorAll('.coin').forEach(c=>c.remove());
+  const gl=$('czGlow');gl.className='czglow t'+tier;gl.style.setProperty('--gd',(D+2200)+'ms');gl.hidden=false;void gl.offsetWidth;gl.classList.add('go');
+  if(!RM()){const nc=14+tier*14;for(let q=0;q<nc;q++){const c=document.createElement('span'),an=Math.PI*(.05+.9*rnd()),d=90+rnd()*(220+tier*60);c.className='coin';c.style.setProperty('--dx',(Math.cos(an)*d*(rnd()<.5?-1:1)).toFixed(0)+'px');c.style.setProperty('--dy',(Math.sin(an)*d*.7-40+rnd()*120).toFixed(0)+'px');c.style.animationDelay=(rnd()*D*.75/1000).toFixed(2)+'s';fx.appendChild(c)}}
+  const t0=performance.now();cancelAnimationFrame(fx._r);
+  const st=now=>{const u=D?Math.min((now-t0)/D,1):1,e=1-(1-u)**2.4;am.textContent='$'+(w*e).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});if(u<1)fx._r=requestAnimationFrame(st);else{am.classList.remove('done');void am.offsetWidth;am.classList.add('done')}};fx._r=requestAnimationFrame(st);
+  clearTimeout(fx._t);fx._t=setTimeout(()=>{fx.hidden=true;fx.classList.remove('go');gl.hidden=true;gl.classList.remove('go')},D+2600)}
 function termResult(n,win){[`#rtrack .c[data-n="${n}"]`,`#stb [data-n="${n}"]`,`#stb [data-s="${sec(n)}"]`].forEach((q,i)=>{if(i===2&&!(n>=1&&n<=36))return;const hc=document.querySelector(q);if(hc){hc.classList.remove('hitc');void hc.getBoundingClientRect();hc.classList.add('hitc');setTimeout(()=>hc.classList.remove("hitc"),3400)}});const s=sec(n),real=n>=1&&n<=36;eLastWin=win;eState=win?'won':'go';
   document.querySelectorAll('#eterm .es').forEach(b=>{const k=+b.dataset.s;b.classList.remove('wn','ls');void b.offsetWidth;if(real&&k===s)b.classList.add('wn');else b.classList.add('ls');setTimeout(()=>b.classList.remove('wn','ls'),3200)})}
 function flash(m){$('gRes').innerHTML=`<span class="bad">${m}</span>`;const st=$('eStat');if(st){if(!/부족/.test(m))return;st.className='estat stop';st.textContent='INSUFFICIENT CREDIT';clearTimeout(flash._t);flash._t=setTimeout(()=>updTerm(),1800)}}
@@ -1397,7 +1478,7 @@ function renderG(){setWheel(G.type);$('gType').value=G.type;
   document.querySelectorAll('.z00').forEach(e=>e.hidden=G.type!=='us');document.querySelectorAll('.kk').forEach(e=>e.textContent=K);document.querySelectorAll('.kn').forEach(e=>e.textContent=2*K+1);
   $('gStat').textContent=`${G.spins}판 · 순이익 ${G.net>=0?'+':''}${fmt(G.net)}`;
   $('gStrip').innerHTML=G.data.length?G.data.slice().reverse().slice(0,60).map((n,i)=>`<span class="chip ${col(n)} ${i===0?'new':''}">${lab(n)}<small>${sec(n)}</small></span>`).join(''):'<span class="sub">아직 돌린 기록이 없어요.</span>';
-  gA=analyze(G.data.slice(-WIN));
+  gA=analyze(DAT().slice(-WIN));
   $('gSecCard').innerHTML=secCardHTML(gA,'다음 섹타');$('gZoneCard').innerHTML=zoneCardHTML(gA,'다음 영역');
   if($('gTable').dataset.t!==G.type){$('gTable').innerHTML=tableHTML();$('gTable').dataset.t=G.type;SP.ball=null}
   buildGW();renderBets()}
@@ -1421,7 +1502,9 @@ document.addEventListener('click',e=>{if(!ERASE)return;const el=e.target.closest
 document.addEventListener('pointermove',e=>{if(!ERASE)return;const c=$('ersCur');c.style.left=e.clientX+'px';c.style.top=e.clientY+'px'},{passive:true});
 document.addEventListener('pointerdown',e=>{if(!ERASE)return;const c=$('ersCur');c.style.left=e.clientX+'px';c.style.top=e.clientY+'px'},{passive:true});
 /* ---- 휠 종류 · 스핀 속도 · 통계 ---- */
-function setType(t){if(spinning)return;if(G.type!==t){G.type=t;G.data=[];clearBets();G.last=null;GH=null;SP.ball=null;saveG();renderG();flash(`${t==='us'?'미국식(0·00)':'유럽식(0)'} 휠로 바꿨어요. 기록은 새로 시작해요.`)}updWSel()}
+function purge00(b){if(!b)return;if(b.num)delete b.num[37];if(b.ex)Object.keys(b.ex).forEach(k=>{if(b.ex[k].ns.includes(37))delete b.ex[k]});b.cb={v:0,t:0,o:0,j:0}}
+function setType(t){if(spinning)return;if(G.type!==t){G.type=t;const cur={sec:secB,num:numB,ex:exB,cb:CB};if(t==='eu'){purge00(cur);G.M.forEach((m,i)=>{if(i!==G.cur)purge00(m.bets);purge00(m.last)});purge00(G.last)}
+  CB={v:0,t:0,o:0,j:0};log=[];GH=null;SP.ball=null;gA=null;saveG();renderG()}updWSel()}
 function updWSel(){document.querySelectorAll('#czPick [data-w]').forEach(b=>{b.classList.toggle('on',b.dataset.w===G.type);b.setAttribute('aria-pressed',b.dataset.w===G.type)});$('czWBtn').textContent=G.type==='us'?'미국식':'유럽식'}
 document.querySelectorAll('#czPick [data-w]').forEach(b=>b.onclick=()=>{hap(25);setType(b.dataset.w)});
 $('czWBtn').onclick=()=>setType(G.type==='us'?'eu':'us');
@@ -1429,7 +1512,7 @@ const SPD={'1':{nm:'1',T:25},'2':{nm:'2',T:21},'3':{nm:'3',T:17},'4':{nm:'4',T:1
 const spdFix=v=>SPD[v]?v:(v==='f'?'3':'1');G.spd=spdFix(G.spd);
 function updSpd(){G.spd=spdFix(G.spd);$('czSpdBtn').innerHTML=`<b>휠</b><small>${SPD[G.spd].nm}</small>`}
 $('czSpdBtn').onclick=()=>{if(spinning)return;G.spd=G.spd==='n'?'f':'n';saveG();updSpd();flash(`스핀 속도: ${SPD[G.spd].nm} (약 ${SPD[G.spd].T}초)`)};
-function gStats(){const d=G.data.slice(-100),n=d.length,cnt={},last={};d.forEach((x,i)=>{cnt[x]=(cnt[x]||0)+1;last[x]=i});
+function gStats(){const d=DAT().slice(-100),n=d.length,cnt={},last={};d.forEach((x,i)=>{cnt[x]=(cnt[x]||0)+1;last[x]=i});
   const hot=W.filter(x=>cnt[x]).sort((a,b)=>cnt[b]-cnt[a]||last[b]-last[a]).slice(0,5);
   const cold=W.slice().sort((a,b)=>(cnt[a]||0)-(cnt[b]||0)||(last[a]??-1)-(last[b]??-1)).slice(0,5);
   let r=0,b=0,z=0,od=0,ev=0,lo=0,hi=0;const dz=[0,0,0];d.forEach(x=>{const c=col(x);if(c==='r')r++;else if(c==='b')b++;else z++;if(x>=1&&x<=36){x%2?od++:ev++;x<=18?lo++:hi++;dz[sec(x)-1]++}});
@@ -1453,12 +1536,12 @@ $('czStatBtn').onclick=$('hStat').onclick=()=>{renderStat();$('czStat').hidden=f
 $('hxPredict').onclick=()=>$('goPredict').click();$('hxGame').onclick=()=>$('goGame').click();
 /* ---- 모드 선택 · 예측 창 · 나가기 ---- */
 function setMode(m){G.mode=m;saveG();czLayout();renderBets()}
-const PK={w:G.type,m:G.mode||'zone',t:G.tm||0,s:spdFix(G.spd)};
+const PK={w:G.type,m:G.mode||'zone',t:G.tm??30,s:spdFix(G.spd)};
 function updPick(){document.querySelectorAll('#czPick [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===PK.m));
   document.querySelectorAll('#czPick .seg').forEach(sg=>{const v=String(PK[sg.dataset.g]);sg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-pressed',b.dataset.v===v)})})}
 document.querySelectorAll('#czPick [data-m]').forEach(b=>b.onclick=()=>{hap(20);PK.m=b.dataset.m;updPick()});
 document.querySelectorAll('#czPick .seg button').forEach(b=>b.onclick=()=>{hap(20);const g=b.parentNode.dataset.g;PK[g]=g==='t'?+b.dataset.v:b.dataset.v;updPick()});
-$('czStart').onclick=()=>{hap(30);G.spd=PK.s;G.tm=PK.t;setType(PK.w);setWheel(G.type);G.data=Array.from({length:50},()=>W[Math.floor(rnd()*N)]);G.last=null;clearBets();saveG();renderG();setMode(PK.m);vUnlock();annc('Place your bets, please',250);tmStart()};
+$('czStart').onclick=()=>{hap(30);G.spd=PK.s;G.tm=PK.t;setType(PK.w);setWheel(G.type);if(!G.data.length)for(let j=0;j<50;j++)G.data.push(rN());saveG();renderG();setMode(PK.m);vUnlock();annc('Place your bets, please',250);tmStart()};
 /* 시간제 모드: 정한 시간 동안만 베팅 → 5초 전 'Last bets' → 0초 'No more bets' → 자동 스핀 → 결과 뒤 다음 판 타이머 자동 시작 */
 function tmStop(){clearInterval(TM.id);TM.id=0;TM.l5=false;$('eterm').classList.remove('timed','tlow')}
 function tmStart(){tmStop();if(!G.tm||VIEW!=='game'||!G.mode||spinning)return;TM.end=performance.now()+G.tm*1000;TM.id=setInterval(tmTick,200);tmTick()}
@@ -1466,27 +1549,48 @@ function tmTick(){if(spinning)return;if(VIEW!=='game'||!G.mode){tmStop();return}
   E.classList.add('timed');E.classList.toggle('tlow',left<=5);$('tmrN').textContent=Math.ceil(left);$('tmrArc').style.strokeDashoffset=((1-left/G.tm)*289).toFixed(1);
   if(left<=5&&!TM.l5){TM.l5=true;annc('Last bets, please');updTerm()}
   if(left<=0){clearInterval(TM.id);TM.id=0;annc('No more bets');setTimeout(()=>{if(VIEW==='game'&&G.mode&&!spinning)doSpin(true)},700)}}
+/* 숨은 기능: 모드 버튼을 연속 10번(사이 0.8초 안) 누르면 그 순간 크레딧 $100,000 (한 번). 평소 충전은 $1,000 그대로 */
+let SEC={n:0,t:0};$('czModeBtn').addEventListener('click',()=>{const now=performance.now();SEC.n=now-SEC.t<800?SEC.n+1:1;SEC.t=now;if(SEC.n>=10){SEC.n=0;if(spinning)return;G.bal=SECRET[G.cur]+totalBet()+reserved();saveG();setBal(avail());hap(60)}});
 $('czModeBtn').onclick=()=>{if(spinning)return;PK.w=G.type;PK.m=G.mode||PK.m;PK.t=G.tm;PK.s=G.spd;tmStop();G.mode=null;czLayout()};
 $('czExit').onclick=()=>{if(spinning)return;show('home')};$('czPickExit').onclick=$('czRotExit').onclick=()=>show('home');
-$('czPredBtn').onclick=()=>{gA=analyze(G.data.slice(-WIN));$('czPS').innerHTML=secCardHTML(gA,'다음 섹타');$('czPZ').innerHTML=zoneCardHTML(gA,'다음 영역');$('czPred').hidden=false};
+$('czPredBtn').onclick=()=>{gA=analyze(DAT().slice(-WIN));$('czPS').innerHTML=secCardHTML(gA,'다음 섹타');$('czPZ').innerHTML=zoneCardHTML(gA,'다음 영역');$('czPred').hidden=false};
 $('czPredX').onclick=()=>{$('czPred').hidden=true};
 $('toZone').onclick=()=>{if(spinning)return;hap(25);setMode('zone')};$('secNext').onclick=()=>$('czPredBtn').click();
+
+/* ---- v11: 기계 선택 화면 ---- */
+function renderRoom(){const now=Date.now();$('mRooms').innerHTML=G.M.map((m,i)=>{const d=i===G.cur?G.data:m.data,ln=d.length?d[d.length-1]:null,rec=d.slice(-15,-1).reverse(),bs=i===G.cur?totalBet():betSum(m.bets);
+  const left=Math.max(0,TICK-((now-m.t)%TICK)),sec_=Math.ceil(left/1000);
+  return`<button class="mroom${i===G.cur?' cur':''}" data-mi="${i}" style="--mc:${MC[i].c}"><span class="mh"><small>MACHINE ${i+1}</small>${i===G.cur?'<i>LAST</i>':''}</span><b>${MC[i].nm}</b>
+   <span class="ml"><span class="big ${ln!=null?col(ln):''}">${ln!=null?lab(ln):'–'}</span><span class="rn15">${rec.map(n=>`<span class="${col(n)}">${lab(n)}</span>`).join('')}</span></span>
+   <span class="mt"><span>NEXT ${sec_}s</span><span>${bs?'BET '+fmt(bs):''}</span><em>ENTER</em></span></button>`}).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('.mroom');if(!b)return;goMachine(+b.dataset.mi)});
+function goMachine(i){if(spinning)return;hap(30);mUp();saveG();
+  if(i!==G.cur){G.cur=i;const m=G.M[i];G.data=m.data;G.last=m.last;const b=m.bets;secB={1:0,2:0,3:0};numB={};exB={};CB={v:0,t:0,o:0,j:0};if(b){Object.assign(secB,b.sec);numB={...b.num};exB=JSON.parse(JSON.stringify(b.ex||{}));Object.assign(CB,b.cb||{})}m.bets=null;log=[];GH=null;SP.ball=null;gA=null;eLastWin=0;eState='go'}
+  if(!G.data.length)for(let j=0;j<50;j++)G.data.push(rN());
+  ROOM=false;G.M[G.cur].t=Date.now();saveG();renderG();czLayout();renderBets();setBal(avail());
+  if(G.mode){vUnlock();annc('Place your bets, please',250);tmStart()}}
+function toRoom(){if(spinning)return;hap(25);tmStop();mUp();saveG();ROOM=true;czLayout()}
+$('eMach').onclick=toRoom;$('czPickRoom').onclick=toRoom;$('czRoomExit').onclick=()=>{ROOM=false;show('home')};
+setInterval(()=>{try{const ch=mUp();if(VIEW==='game'&&ROOM)renderRoom()}catch(e){}},1000);
 /* ---- 가로 기준 화면: 세로로 들면 안내. 안드로이드는 전체 화면 + 가로 고정, 아이폰은 '이대로 가로로 보기'(화면을 돌려서 표시) ---- */
 let forceRot=false;
 function czLayout(){const on=VIEW==='game',E=$('eterm');E.hidden=!on;document.body.classList.toggle('etfull',on);if(!on){humSet();tmStop();try{speechSynthesis.cancel()}catch(e){}return}
   const portrait=innerHeight>innerWidth;E.classList.toggle('rot',portrait&&forceRot);
   if(portrait&&forceRot){E.style.width=innerHeight+'px';E.style.height=innerWidth+'px'}else{E.style.width='';E.style.height=''}
   $('czRot').hidden=!(portrait&&!forceRot);
-  E.classList.toggle('m-zone',G.mode==='zone');E.classList.toggle('m-sec',G.mode==='sec');$('czPick').hidden=!!G.mode;E.classList.toggle('tmode',!!G.tm);if(!G.mode){updPick();tmStop()}updWSel();updSpd();humSet();setTimeout(layHs,0)}
+  E.dataset.m=G.cur;$('czRoom').hidden=!ROOM;if(ROOM){tmStop();renderRoom()}E.classList.toggle('m-zone',G.mode==='zone');E.classList.toggle('m-sec',G.mode==='sec');$('czPick').hidden=!!G.mode||ROOM;E.classList.toggle('tmode',!!G.tm);if(!G.mode||ROOM){updPick();tmStop()}updWSel();updSpd();humSet();setTimeout(layHs,0)}
 window.fitTermX=()=>czLayout();
 addEventListener('resize',czLayout);addEventListener('orientationchange',()=>setTimeout(czLayout,250));
 $('czLock').onclick=async()=>{try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(e){$('czRot').querySelector('span').textContent='이 브라우저는 가로 고정을 막아 두었어요. 폰을 직접 돌리거나 "이대로 가로로 보기"를 누르세요.'}setTimeout(czLayout,300)};
 $('czForce').onclick=()=>{forceRot=true;czLayout()};
 /* ---- 터치감: 누르는 순간 진동(안드로이드) 또는 시스템 햅틱(아이폰 18 이상, 가능한 경우) + 눌림 효과 + 물결 ---- */
 const hapL=(()=>{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;left:-200px;top:0;opacity:0;pointer-events:none';l.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(l);return l})();
-function hap(ms=30){try{if(navigator.vibrate&&navigator.vibrate(ms))return}catch(e){}try{hapL.click()}catch(e){}}
-document.addEventListener('pointerdown',e=>{const el=e.target.closest('#stb button,#stb .hs,#rtrack .call,#rtrack .mg,.rb,.seg button,.hx-card,.cz-card,#czCam,#rtrack .c,.ebtn,.cbtn,.hstat,#gTable button,#gWheel .pk,#ghub');if(!el||el.disabled)return;
-  hap(el.matches('.cbtn')?18:32);el.classList.add('prs');const off=()=>{el.classList.remove('prs')};setTimeout(off,140);
+function vibP(seq){const t=[0],a=[0];seq.forEach(([on,amp,off])=>{t.push(on);a.push(Math.min(255,amp|0));if(off){t.push(off);a.push(0)}});
+  if(window.AndVib){try{AndVib.vib(t.join(','),a.join(','));return}catch(e){}}
+  try{if(navigator.vibrate&&navigator.vibrate(t.slice(1)))return}catch(e){}try{hapL.click()}catch(e){}}
+function hap(ms=30,amp=235){vibP([[ms,amp,0]])}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('#stb button,#stb .hs,#rtrack .call,#rtrack .mg,.rb,.seg button,.hx-card,.cz-card,#czCam,#rtrack .c,.ebtn,.cbtn,.hstat,.mroom,.mbadge,#gTable button,#gWheel .pk,#ghub');if(!el||el.disabled)return;
+  hap(el.matches('.cbtn')?26:40);el.classList.add('prs');const off=()=>{el.classList.remove('prs')};setTimeout(off,140);
   if(!RM()){const r=document.createElement('div');r.className='rip';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),480)}
   if(SND.on){sndInit();sndResume();click(4300,.2,.025);humSet()}vUnlock()},{passive:true});
 /* ---- 긁어서 베팅: 손가락(마우스)을 누른 채 쭉 끌면 지나간 칸마다 칩 1개씩 '드르륵' ----
@@ -1496,7 +1600,7 @@ const dKey=el=>el.dataset.call?'c'+el.dataset.call:el.dataset.ns?'x'+el.dataset.
 /* 손맛: 칸에 들어갈 때마다 칩 '착' 소리(겹치지 않게 촘촘히 예약) + 짧은 진동 + 칸 반짝 */
 let fbT=0;
 function clickAt(t,freq,vol,dur){if(!SND.ctx||!SND.on)return;try{const c=SND.ctx,s=c.createBufferSource();s.buffer=SND.noise;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=6;const g=c.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(c.destination);s.start(t,Math.random());s.stop(t+dur+.03)}catch(e){}}
-function dragFx(el){hap(14);if(SND.on){sndInit();sndResume();if(SND.ctx){const now=SND.ctx.currentTime,t=Math.max(now,fbT+.026);fbT=t;clickAt(t,3300+Math.random()*700,.32,.016);clickAt(t+.011,2000+Math.random()*400,.2,.028)}}
+function dragFx(el){hap(24,255);if(SND.on){sndInit();sndResume();if(SND.ctx){const now=SND.ctx.currentTime,t=Math.max(now,fbT+.026);fbT=t;clickAt(t,3300+Math.random()*700,.32,.016);clickAt(t+.011,2000+Math.random()*400,.2,.028)}}
   el.classList.add('dg');clearTimeout(el._dg);el._dg=setTimeout(()=>el.classList.remove('dg'),140)}
 function dBet(el){if(ERASE){if(eraseEl(el))dragFx(el);return}const before=totalBet();
   if(el.dataset.call)placeCall(el.dataset.call,chip,true);else if(el.dataset.ns)placeEx(el.dataset.ns.split('-').map(Number),chip,el,true);
@@ -1536,7 +1640,7 @@ $('rebet').onclick=()=>{const L=G.last;if(!L)return;const ex=L.ex||{};const cost
   [1,2,3].forEach(k=>{if(L.sec[k]){fly(`#stb [data-s="${k}"]`,L.sec[k]);secB[k]+=L.sec[k];log.push({t:'s',k,a:L.sec[k]})}});
   Object.entries(L.num||{}).forEach(([n,a])=>{fly(G.mode==='zone'?`#rtrack .c[data-n="${n}"]`:`#stb [data-n="${n}"]`,a);numB[n]=(numB[n]||0)+a;log.push({t:'n',n:+n,a})});
   Object.entries(ex).forEach(([k,x])=>{fly(`#stb .hs[data-ns="${k}"]`,x.a);exB[k]=exB[k]||{ns:x.ns,a:0};exB[k].a+=x.a;log.push({t:'x',k,a:x.a})});if(L.cb)Object.keys(L.cb).forEach(k=>CB[k]+=L.cb[k]);eState='go';renderBets()};
-$('refill').onclick=()=>{G.bal=1000;saveG();renderG()};
+$('refill').onclick=()=>{G.bal=1000+reserved();saveG();renderG()};
 $('gType').onchange=e=>{if(spinning)return;G.type=e.target.value;G.data=[];clearBets();G.last=null;GH=null;SP.ball=null;saveG();$('gRes').textContent=`${G.type==='us'?'미국식':'유럽식'} 룰렛으로 바꿨어요. 기록은 새로 시작해요.`;renderG()};
 $('gReset').onclick=()=>{$('gResetAsk').hidden=false};$('gResetNo').onclick=()=>{$('gResetAsk').hidden=true};
 $('gResetYes').onclick=()=>{Object.assign(G,{bal:1000,data:[],net:0,spins:0,wins:0,last:null});clearBets();$('gResetAsk').hidden=true;saveG();$('gRes').textContent='코인 100만으로 새로 시작해요.';renderG()};
@@ -1549,9 +1653,18 @@ const SND={ctx:null,on:true};
 try{if(localStorage.getItem('rsound')==='0')SND.on=false}catch(e){}
 function sndInit(){if(SND.ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{const c=new AC();SND.ctx=c;
   const len=c.sampleRate*2,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;SND.noise=buf;
-  const src=c.createBufferSource();src.buffer=buf;src.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=180;f.Q.value=1.2;const g=c.createGain();g.gain.value=0;src.connect(f);f.connect(g);g.connect(c.destination);src.start();SND.rollG=g;SND.rollF=f;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;const rg=c.createGain();rg.gain.value=0;src.connect(lp);lp.connect(rg);[[80,7,3],[135,9,3.5]].forEach(([fq,q,gv])=>{const b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=fq;b.Q.value=q;const bg=c.createGain();bg.gain.value=gv;src.connect(b);b.connect(bg);bg.connect(rg)});rg.connect(c.destination);SND.rumG=rg}catch(e){SND.ctx=null}}
+  const src=c.createBufferSource();src.buffer=buf;src.loop=true;src.start();
+  /* 공 구르는 소리(13번): 150·260·430·720Hz 울림 + '르르르' 떨림(속도 따라 빨라짐) + 1.5kHz 위 컷 */
+  const am=c.createGain();am.gain.value=.855;const ao=c.createOscillator();ao.frequency.value=60;const ad=c.createGain();ad.gain.value=.17;ao.connect(ad);ad.connect(am.gain);ao.start();
+  [[150,5,1.6],[260,6,1.3],[430,8,.9],[720,10,.45],[900,1.5,.12]].forEach(([fq,q,gv])=>{const b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=fq;b.Q.value=q;const bg=c.createGain();bg.gain.value=gv;src.connect(b);b.connect(bg);bg.connect(am)});
+  const l1=c.createBiquadFilter(),l2=c.createBiquadFilter();l1.type=l2.type='lowpass';l1.frequency.value=l2.frequency.value=1500;const g=c.createGain();g.gain.value=0;am.connect(l1);l1.connect(l2);l2.connect(g);g.connect(c.destination);SND.rollG=g;SND.rollAO=ao}catch(e){SND.ctx=null}}
 function sndResume(){try{if(SND.ctx&&SND.ctx.state==='suspended')SND.ctx.resume()}catch(e){}}
-function rollSet(vol,freq){if(!SND.ctx)return;const t=SND.ctx.currentTime,v=SND.on?vol:0;SND.rollG.gain.setTargetAtTime(v,t,.03);if(SND.rumG)SND.rumG.gain.setTargetAtTime(v*2.6,t,.05);if(freq)SND.rollF.frequency.setTargetAtTime(freq,t,.06)}
+function rollSet(vol,freq){if(!SND.ctx||!SND.rollG)return;const t=SND.ctx.currentTime,v=SND.on?vol:0;SND.rollG.gain.setTargetAtTime(v*4.5,t,.04);if(freq){const u=.35+.65*Math.max(0,Math.min(1,(freq-110)/240));SND.rollAO.frequency.setTargetAtTime(2*(22+14*u),t,.08)}}
+/* 쇠공이 금속 칸막이에 부딪히는 '딱' (19a 음색: 1150·1780·2650Hz 짧은 울림 + 아주 짧은 시작음 + 짧은 몸통, 3.5kHz 위 컷) */
+function mhit(a,dt=0){if(!SND.ctx||!SND.on)return;try{const c=SND.ctx,t=c.currentTime+.005+dt,out=c.createBiquadFilter();out.type='lowpass';out.frequency.value=3500;const m=c.createGain();m.gain.value=.3*a;out.connect(m);m.connect(c.destination);
+  [[1150,1,.035],[1780,.7,.028],[2650,.4,.02]].forEach(([f,av,d])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*(1+(Math.random()-.5)*.03);g.gain.setValueAtTime(av,t);g.gain.exponentialRampToValueAtTime(.0001,t+d*7);o.connect(g);g.connect(out);o.start(t);o.stop(t+d*7+.02)});
+  const s=c.createBufferSource();s.buffer=SND.noise;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1700;bp.Q.value=.75;const ng=c.createGain();ng.gain.setValueAtTime(1.6,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.005);s.connect(bp);bp.connect(ng);ng.connect(out);s.start(t,Math.random());s.stop(t+.012);
+  const o2=c.createOscillator(),g2=c.createGain();o2.frequency.value=240;g2.gain.setValueAtTime(.25,t);g2.gain.exponentialRampToValueAtTime(.0001,t+.08);o2.connect(g2);g2.connect(out);o2.start(t);o2.stop(t+.1)}catch(e){}}
 function click(freq,vol,dur){if(!SND.ctx||!SND.on)return;try{const c=SND.ctx,t=c.currentTime,s=c.createBufferSource();s.buffer=SND.noise;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=5;const g=c.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(c.destination);s.start(t,Math.random());s.stop(t+dur+.03)}catch(e){}}
 /* 당첨 효과음: 상승 아르페지오 팡파르 + 동전 쏟아지는 소리. 숫자 적중(큰 당첨)이면 더 길고 화려하게 */
 function tone(f,t,d,type,v){const c=SND.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
@@ -1561,15 +1674,22 @@ function bell(f,t,d,v){const c=SND.ctx;[[1,1],[2.76,.28],[5.4,.1]].forEach(([m,g
 function crack(t){const c=SND.ctx,s=c.createBufferSource();s.buffer=SND.noise;const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=1800;const g=c.createGain();g.gain.setValueAtTime(.75,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);s.connect(f);f.connect(g);g.connect(c.destination);s.start(t,Math.random());s.stop(t+.12);
   const o=c.createOscillator(),a=c.createGain();o.type='triangle';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(70,t+.12);a.gain.setValueAtTime(.35,t);a.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(a);a.connect(c.destination);o.start(t);o.stop(t+.16)}
 /* 당첨음: 1500~2600Hz(최고 약 3800Hz) 밝은 종소리가 일정한 박자로 3~4초 → 마지막 '착' */
-function winSound(){sndInit();sndResume();if(!SND.ctx||!SND.on)return;try{const t=SND.ctx.currentTime+.05,seq=[1568,2093,2637,2093,1760,2349,3136,2637,1976,2637,3520,3729],step=.115,len=Math.round(3.4/step);
-  for(let i=0;i<len;i++){const f=seq[i%seq.length],tt=t+i*step;bell(f,tt,.16,i%4===0?.12:.08);if(i%2===0)bell(f*1.5>3800?f*.75:f*1.5,tt+.05,.12,.035)}
-  crack(t+len*step+.06)}catch(e){}}
+/* 묵직한 '쿵' : 낮게 떨어지는 사인(72→34Hz) + 낮은 잡음 타격 */
+function boom(t,v,f0=72){const c=SND.ctx,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(34,t+1.1);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+1.5);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+1.6);
+  const s=c.createBufferSource();s.buffer=SND.noise;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=180;const a=c.createGain();a.gain.setValueAtTime(v*1.2,t);a.gain.exponentialRampToValueAtTime(.0001,t+.35);s.connect(f);f.connect(a);a.connect(c.destination);s.start(t,Math.random());s.stop(t+.4)}
+/* 은은한 화음 바닥 (금액 올라가는 동안) */
+function pad(t,d,v){[261.63,329.63,392,523.25].forEach((f,i)=>{const c=SND.ctx,o=c.createOscillator(),g=c.createGain(),vv=v*(i?.7:1);o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vv,t+.6);g.gain.setValueAtTime(vv,Math.max(t+.6,t+d-.8));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)})}
+/* 당첨음: 쿵 → 금액 올라가는 동안 종소리 + 화음 → 끝에 한 번 더 쿵·착. 금액이 클수록 길고 묵직하게 */
+function winSound(tier=1,D=2600){sndInit();sndResume();if(!SND.ctx||!SND.on)return;try{const t=SND.ctx.currentTime+.05,seq=[1568,2093,2637,2093,1760,2349,3136,2637,1976,2637,3520,3729],step=.115,len=Math.round(D/1000/step);
+  boom(t,.5+.12*tier);pad(t+.1,D/1000+.8,.022+.008*tier);
+  for(let i=0;i<len;i++){const f=seq[i%seq.length],tt=t+.15+i*step;bell(f,tt,.16,i%4===0?.12:.08);if(i%2===0)bell(f*1.5>3800?f*.75:f*1.5,tt+.05,.12,.035)}
+  const te=t+.15+len*step+.06;boom(te,.35+.1*tier,60);crack(te)}catch(e){}}
 /* 아주 작은 기계 험 소리 (소리 끄면 꺼짐) */
 /* 휠이 계속 도는 소리: 낮은 나무 그릇 울림(약 80·135Hz) + 휠 한 바퀴(약 2.3초)마다 살짝 커졌다 작아짐. 베팅 중에도 계속 */
 function humSet(){if(!SND.ctx)return;try{if(!SND.hum){const c=SND.ctx,g=c.createGain();g.gain.value=0;g.connect(c.destination);
     const s=c.createBufferSource();s.buffer=SND.noise;s.loop=true;const am=c.createGain();am.gain.value=1;
-    [[82,6,1.4],[136,8,1.6],[260,1.5,.35]].forEach(([fq,q,gv])=>{const b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=fq;b.Q.value=q;const bg=c.createGain();bg.gain.value=gv;s.connect(b);b.connect(bg);bg.connect(am)});
-    const lfo=c.createOscillator(),ld=c.createGain();lfo.frequency.value=.43;ld.gain.value=.35;lfo.connect(ld);ld.connect(am.gain);lfo.start();am.connect(g);s.start();SND.hum=g}
+    [[85,6,1.56],[140,8,1.3],[139,.53,.455],[520,.9,.03]].forEach(([fq,q,gv])=>{const b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=fq;b.Q.value=q;const bg=c.createGain();bg.gain.value=gv;s.connect(b);b.connect(bg);bg.connect(am)});
+    const lfo=c.createOscillator(),ld=c.createGain();lfo.frequency.value=.42;ld.gain.value=.25;lfo.connect(ld);ld.connect(am.gain);lfo.start();{const l1=c.createBiquadFilter(),l2=c.createBiquadFilter();l1.type=l2.type='lowpass';l1.frequency.value=l2.frequency.value=1500;am.connect(l1);l1.connect(l2);l2.connect(g)}s.start();SND.hum=g}
   SND.hum.gain.setTargetAtTime(SND.on&&VIEW==='game'?.09:0,SND.ctx.currentTime,.4)}catch(e){}}
 /* 영어 안내 음성 (휴대폰에 깔린 음성 사용 · 낮고 또렷하게) + 앞에 '띵동' */
 const NW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
@@ -1581,18 +1701,18 @@ try{speechSynthesis.onvoiceschanged=pickVox;pickVox()}catch(e){}
 function vUnlock(){if(vOk)return;vOk=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function dingDong(){if(!SND.ctx||!SND.on)return;const t=SND.ctx.currentTime+.02;bell(1318.5,t,.55,.1);bell(1046.5,t+.25,.8,.1)}
 function annc(text,delay=0){if(!SND.on||VIEW!=='game')return;setTimeout(()=>{if(!SND.on||VIEW!=='game')return;sndInit();sndResume();
-  try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);if(!VOX)pickVox();if(VOX)u.voice=VOX;u.lang=VOX?VOX.lang:'en-US';u.pitch=.8;u.rate=.92;u.volume=1;setTimeout(()=>{if(SND.on)speechSynthesis.speak(u)},40)}catch(e){}},delay)}
+  try{if(window.AndTts){setTimeout(()=>{if(SND.on)AndTts.speak(text,.8,.92)},40);return}if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);if(!VOX)pickVox();if(VOX)u.voice=VOX;u.lang=VOX?VOX.lang:'en-US';u.pitch=.8;u.rate=.92;u.volume=1;setTimeout(()=>{if(SND.on)speechSynthesis.speak(u)},40)}catch(e){}},delay)}
 function updSnd(){document.querySelectorAll('.sndBtn').forEach(b=>{b.textContent=SND.on?'소리 켬':'소리 끔';b.setAttribute('aria-pressed',SND.on)})}
 document.addEventListener('click',e=>{if(e.target.closest('.sndBtn')){SND.on=!SND.on;try{localStorage.setItem('rsound',SND.on?'1':'0')}catch(x){}if(!SND.on){rollSet(0);try{speechSynthesis.cancel()}catch(x){}}sndInit();humSet();updSnd()}});
 updSnd();
-const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const buzz=ms=>hap(ms,255);
 
 /* ---------- 공이 들어가는 연출 계획 (매 판 무작위) ----------
    튀는 횟수: 0번(쏘옥) 15% · 1번 33% · 2번 22% · 3번 15% · 4번 9% · 5번 6%
    튈 때마다 높이·거리가 판마다 다른 비율(45~65%)로 줄어듦
    칸막이 위를 1~2칸 굴러가다 들어감 20% · 들어간 듯하다 옆칸으로 10%
    튀는 방향은 앞 65% / 뒤 35% — 한 번 정해지면 그 방향으로만(왔다갔다 없음) */
-function landPlan(){const dir=rnd()<.65?1:-1,r=rnd(),cum=[.15,.48,.70,.85,.94,1.01];const nb=cum.findIndex(x=>r<x);
+function landPlan(){const dir=rnd()<.65?1:-1,r=rnd(),cum=[.04,.16,.4,.66,.86,1.01];const nb=cum.findIndex(x=>r<x);
   const seg=[];let h=nb?(.035+rnd()*.05+nb*.018):0;const e=.45+rnd()*.2;
   for(let i=0;i<nb;i++){seg.push({k:Math.max(.35,(h/.05)*(.6+rnd()*.7)),h,d:.22+Math.sqrt(h)*1.1});h*=e}
   if(nb===0)seg.push({k:.4+rnd()*.4,h:.006,d:.5+rnd()*.25});
@@ -1616,7 +1736,7 @@ function camDeco(){const s=$('camDeco'),W_=s.clientWidth,H_=s.clientHeight;if(!W
    <circle cx="${cx}" cy="${cy}" r="${R*1.05}" stroke="#5b7cff" stroke-width="${R*.035}"/><circle cx="${cx}" cy="${cy}" r="${R*1.13}" stroke="#ff4fb0" stroke-opacity=".8" stroke-width="${R*.012}"/></g>`;
   [-1,1].forEach(sd=>{for(let i=0;i<5;i++){const x=Math.min(W_-10,Math.max(10,cx+sd*(Ra+R*.24))),y=cy+(i-2)*R*.2;h+=`<circle cx="${x}" cy="${y}" r="${R*.03}" fill="#fff" filter="url(#cdg)" opacity="${.65+.35*(i%2)}"/>`}});
   h+=`<rect width="${W_}" height="${H_}" fill="url(#cdv)"/>`;s.setAttribute('viewBox',`0 0 ${W_} ${H_}`);s.innerHTML=h}
-function doSpin(auto){if(spinning)return;if(G.tm&&!auto&&TM.id)return;tmStop();setWheel(G.type);const bet=totalBet();if(bet>G.bal){flash('코인이 부족해요.');return}SPB=bet;const sid=++SPID;{const h2=document.querySelector('#spinOv .hud2');if(h2)h2.textContent=bet?'NO MORE BETS · BET '+fmt(bet):'NO MORE BETS'}
+function doSpin(auto){if(spinning)return;if(G.tm&&!auto&&TM.id)return;tmStop();setWheel(G.type);const bet=totalBet();if(bet>G.bal-reserved()){flash('코인이 부족해요.');return}SPB=bet;const sid=++SPID;{const h2=document.querySelector('#spinOv .hud2');if(h2)h2.textContent=bet?'NO MORE BETS · BET '+fmt(bet):'NO MORE BETS'}
   const snap={sec:{...secB},num:{...numB},ex:JSON.parse(JSON.stringify(exB)),cb:{...CB}};
   G.bal-=bet;clearBets();GH=null;spinning=true;$('czStat').hidden=true;$('czPred').hidden=true;$('czWinFx').hidden=true;if(!auto){annc('Last bets, please');annc('No more bets',1600)}renderBets();$('gRes').textContent='돌아가는 중…';
   sndInit();sndResume();
@@ -1635,9 +1755,9 @@ function doSpin(auto){if(spinning)return;if(G.tm&&!auto&&TM.id)return;tmStop();s
   const ob=$('ovBet');ob.hidden=true;let fin=false,acT=0;
   let wv=0;
   const closeCam=()=>{clearTimeout(acT);if(ov.hidden)return;ov.hidden=true;if(sid===SPID){SPB=0;updTerm()}rb.hidden=true;ob.hidden=true;rollSet(0);svg.style.filter='';if(!wv)markWin(n);
-    setTimeout(()=>{if(!spinning&&VIEW==='game'&&G.mode){annc('Place your bets, please');tmStart()}},wv?3800:900)};
+    setTimeout(()=>{if(!spinning&&VIEW==='game'&&G.mode){annc('Place your bets, please');tmStart()}},wv?WIN_D+1200:900)};
   const result=()=>{if(sid!==SPID)return;showRes();settle(n,bet,snap);setTimeout(()=>{box.style.transform=''},1300);const w=lastWin;wv=w;
-    if(w>0)acT=setTimeout(()=>{lastWin=0;balShown=avail()-w;$('gBal').textContent=fmt(balShown);if(VIEW==='game')celebrate(w,n);else{setBal(avail());popWin(w)}acT=setTimeout(closeCam,650)},1000);
+    if(w>0)acT=setTimeout(()=>{lastWin=0;balShown=avail()-w;$('gBal').textContent=fmt(balShown);if(VIEW==='game')celebrate(w,n,bet);else{setBal(avail());popWin(w)}acT=setTimeout(closeCam,650)},1000);
     else acT=setTimeout(closeCam,1500)};
   ob.onclick=closeCam;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){putB(target+SP.a,.66,0);SP.ball=target;click(1500,.35,.08);buzz(30);result();return}
@@ -1676,7 +1796,7 @@ function doSpin(auto){if(spinning)return;if(G.tm&&!auto&&TM.id)return;tmStop();s
       if(t<T1){rf=.935+.004*Math.sin(t*9)}else{const v=(t-T1)/(T2-T1);rf=.935-(.935-.7)*ss(v)+.012*Math.sin(v*Math.PI*6)*(1-v);
         if(!zoomed){zoomed=true;box.style.transform='scale(1.12)'}
         // 디플렉터(다이아몬드)에 부딪히면 '탁' 하고 바깥으로 살짝 튐
-        const di=Math.floor((deg-diaOff)/45);if(dia!==null&&di!==dia&&!hit&&rf<.93&&rf>.82&&rnd()<.8){hit=true;kickT=t;click(3600,.45,.05);buzz(8)}dia=di}
+        const di=Math.floor((deg-diaOff)/45);if(dia!==null&&di!==dia&&!hit&&rf<.93&&rf>.82&&rnd()<.8){hit=true;kickT=t;mhit(.8);buzz(10)}dia=di}
       if(t-kickT<.3)rf+=.05*Math.sin(Math.PI*(t-kickT)/.3);
       {const lv=t<6?.16:Math.max(.05,.16*Math.exp(-(t-6)/3)),ph=deg*Math.PI/180;rollSet(lv*(1+.45*Math.sin(ph)+.15*Math.sin(2*ph+1)),110+Math.min(vb,1200)*.2)}}
     else if(t<T2+hopT){rollSet(0);const t3=t-T2;let done=0,ri=0;while(ri<runs.length-1&&t3>=runs[ri+1].t0){done+=runs[ri].span;ri++}
@@ -1688,9 +1808,9 @@ function doSpin(auto){if(spinning)return;if(G.tm&&!auto&&TM.id)return;tmStop();s
         else{const base=(ri>0&&j===0)?.665+(.7-.665)*u:.7;rf=base+Math.abs(h.h)*Math.sin(Math.PI*u)}}
       deg=rel+a}
     else{rollSet(0);const last=hops[hops.length-1],sR=last&&last.roll?.735:.7,u=Math.min((t-T2-hopT)/ST,1);rf=sR+(.66-sR)*ss(u);deg=target+a}
-    while(ei<ev.length&&t>=ev[ei].t){click(ev[ei].f,ev[ei].v,ev[ei].d);click(420,ev[ei].v*.9,.06);click(140,ev[ei].v*.8,.09);ei++}
-    if(rf<.745){const pi=Math.floor((((deg-a)%360+360)%360)/(360/N)+.5);if(lastPk!=null&&pi!==lastPk&&t-lastTk>.03){lastTk=t;click(2300+rnd()*1700,.06+.07*rnd(),.012)}lastPk=pi}
-    if(!landed&&t>=tLand){landed=true;click(1500,.4,.09);buzz(30)}
+    while(ei<ev.length&&t>=ev[ei].t){mhit(Math.min(1,ev[ei].v*2.6));ei++}
+    if(rf<.745){const pi=Math.floor((((deg-a)%360+360)%360)/(360/N)+.5);if(lastPk!=null&&pi!==lastPk&&t-lastTk>.03){lastTk=t;mhit(.12+.1*rnd())}lastPk=pi}
+    if(!landed&&t>=tLand){landed=true;[0,.08,.14,.19,.23].forEach((g,i)=>mhit(.5*(1-.15*i),g));setTimeout(()=>{rollSet(.04,200);setTimeout(()=>rollSet(0),330)},260);mhit(.28,.65);buzz(30)}
     putB(deg,rf,tr);
     if(t>=Tb&&!fin){fin=true;result()}
     SP.a=a%360;SP.ball=target;
