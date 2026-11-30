@@ -749,6 +749,22 @@ body:has(#eterm:not([hidden])) .langFab{display:none}
  .cz .cz-tb{gap:5px}
 }
 
+/* v14: 위 동그라미 휠을 HOT/COLD 줄 가운데(PLACE YOUR BETS 자리)로, 위 금액 칸 3개를 넓게 */
+.cz .cz-top{grid-template-columns:repeat(3,minmax(0,1fr)) auto!important}
+.cz #eStat{display:none!important}
+.cz .hcrow .camSlot{display:flex;justify-content:center;align-items:center;height:100%;min-width:0;position:relative;z-index:4}
+.cz .hcrow .cz-cam{position:relative;width:auto!important;height:calc(100% + 16px)!important;aspect-ratio:1;margin:-8px 0;flex:none}
+.cz .hcrow .cz-cam .live{font-size:6px}
+.cz .led{container-type:inline-size;min-width:0;overflow:hidden}
+.cz .led b{font-size:min(clamp(16px,6.6vh,42px),26cqi)!important;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.cz .hcrow .cz-cam .tmrN{font-size:clamp(13px,4.4vh,28px)!important}
+/* v14: 아래 칩·기능 버튼 크게 (대표님 2번) */
+.cz #rack2 .cbtn{width:clamp(34px,min(13.5vh,6.8vw),96px)!important;height:clamp(34px,min(13.5vh,6.8vw),96px)!important;font-size:clamp(12px,min(3.3vh,1.75vw),21px)!important}
+.cz .ebtm .rb{width:clamp(32px,min(12vh,5.9vw),84px)!important;height:clamp(32px,min(12vh,5.9vw),84px)!important;font-size:clamp(17px,min(4.6vh,2.4vw),32px)!important}
+.cz .ebtm .rb em{font-size:clamp(7px,min(2vh,1.05vw),13px)!important}
+.cz .ebtm .spin2{min-height:clamp(32px,min(12vh,5.9vw),84px)!important;font-size:clamp(16px,min(4.2vh,2.3vw),30px)!important;padding:0 clamp(8px,1.4vw,24px)!important;letter-spacing:2px!important}
+.cz .ebtm .fk,.cz #rack2{gap:clamp(2px,0.45vw,6px)!important}.cz .ebtm{gap:clamp(2px,0.45vw,6px)!important}
+
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -948,11 +964,11 @@ body:has(#eterm:not([hidden])) .langFab{display:none}
   <div class="cz-top">
     <div class="led"><small>CREDIT</small><b id="eCr">$0</b></div>
     <div class="led"><small>BET</small><b id="eBet">$0</b></div>
-    <button class="cz-cam" id="czCam" aria-label="휠 카메라. 누르면 스핀"><svg id="czCamW" viewBox="0 0 200 200" aria-hidden="true"></svg><svg class="tmr" viewBox="0 0 100 100" aria-hidden="true"><circle class="tb" cx="50" cy="50" r="46"/><circle id="tmrArc" cx="50" cy="50" r="46"/></svg><b class="tmrN" id="tmrN" aria-live="polite"></b><span class="live">● LIVE</span></button>
+    
     <div class="led win"><small>WIN</small><b id="eWin">$0</b></div>
     <div class="cz-tb"><button class="ebtn sm" id="czWBtn" aria-label="휠 종류 바꾸기">미국식</button><button class="ebtn sm" id="czSpdBtn" aria-label="휠 속도"><b>휠</b><small>정상</small></button><button class="ebtn sm" id="czStatBtn">통계</button><button class="ebtn sm" id="czPredBtn">예측</button><button class="ebtn sm" id="czModeBtn">설정</button><button class="ebtn sm sndBtn" type="button">소리 켬</button><button class="ebtn sm langBtn" type="button" aria-label="언어">🌐 KO</button><button class="ebtn sm" id="czExit">나가기</button></div>
   </div>
-  <div class="hcrow"><button class="mbadge" id="eMach" aria-label="기계 바꾸기">BLUE</button><div class="hc hot" id="eHot"></div><div class="estat go" id="eStat">PLACE YOUR BETS</div><div class="hc cold" id="eCold"></div></div>
+  <div class="hcrow"><button class="mbadge" id="eMach" aria-label="기계 바꾸기">BLUE</button><div class="hc hot" id="eHot"></div><div class="estat go" id="eStat" hidden>PLACE YOUR BETS</div><div class="camSlot"><button class="cz-cam" id="czCam" aria-label="휠 카메라. 누르면 스핀"><svg id="czCamW" viewBox="0 0 200 200" aria-hidden="true"></svg><svg class="tmr" viewBox="0 0 100 100" aria-hidden="true"><circle class="tb" cx="50" cy="50" r="46"/><circle id="tmrArc" cx="50" cy="50" r="46"/></svg><b class="tmrN" id="tmrN" aria-live="polite"></b><span class="live">● LIVE</span></button></div><div class="hc cold" id="eCold"></div></div>
   <div class="cz-main">
     <div class="cz-board" id="bZone"><svg id="rtrack" viewBox="0 0 1000 430" role="group" aria-label="영역 베팅 트랙. 숫자를 누르면 그 숫자 하나, 선을 그으면 지나간 숫자마다 칩 1개, 가운데는 프랑스식 묶음 베팅"></svg></div>
     <div class="cz-board" id="bSec"><div class="stb" id="stb" role="group" aria-label="섹타 베팅판"></div><div class="secNext" id="secNext" role="button" tabindex="0" aria-label="예측 자세히"></div><button class="toZone" id="toZone" aria-label="영역 베팅(트랙)으로"><svg viewBox="0 0 60 36" aria-hidden="true"><rect x="4" y="4" width="52" height="28" rx="14" fill="none" stroke="#ff9cc8" stroke-width="5"/><rect x="4" y="4" width="52" height="28" rx="14" fill="none" stroke="#e8364f" stroke-width="3" stroke-dasharray="5 2.5"/><path d="M17 13h12v10H17a5 5 0 0 1 0-10z" fill="#6b3290"/><path d="M31 13h12a5 5 0 0 1 0 10H31z" fill="#2c56a8"/></svg><em>TRACK</em></button></div>
@@ -2060,5 +2076,8 @@ const A=window.alert,C=window.confirm;window.alert=m=>A.call(window,tr(String(m)
 applyAll();
 })();
 </script>
+<script>(()=>{const F=b=>{b.style.removeProperty('font-size');const w=b.clientWidth;if(!w)return;let f=parseFloat(getComputedStyle(b).fontSize),n=0;while(b.scrollWidth>w-2&&f>7&&n++<40){f-=0.5;b.style.setProperty('font-size',f+'px','important')}};
+const all=()=>document.querySelectorAll('.cz .led b').forEach(F);const mo=new MutationObserver(ms=>ms.forEach(m=>{const b=(m.target.nodeType===3?m.target.parentNode:m.target).closest&&(m.target.nodeType===3?m.target.parentNode:m.target).closest('.cz .led b');if(b)F(b)}));
+document.querySelectorAll('.cz .led b').forEach(b=>mo.observe(b,{childList:true,characterData:true,subtree:true}));addEventListener('resize',()=>setTimeout(all,50));setTimeout(all,300);new MutationObserver(all).observe(document.getElementById('eterm'),{attributes:true,attributeFilter:['hidden','class']})})();</script>
 </body>
 </html>
