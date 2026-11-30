@@ -764,6 +764,16 @@ body:has(#eterm:not([hidden])) .langFab{display:none}
 .cz .ebtm .rb em{font-size:clamp(7px,min(2vh,1.05vw),13px)!important}
 .cz .ebtm .spin2{min-height:clamp(32px,min(12vh,5.9vw),84px)!important;font-size:clamp(16px,min(4.2vh,2.3vw),30px)!important;padding:0 clamp(8px,1.4vw,24px)!important;letter-spacing:2px!important}
 .cz .ebtm .fk,.cz #rack2{gap:clamp(2px,0.45vw,6px)!important}.cz .ebtm{gap:clamp(2px,0.45vw,6px)!important}
+/* v15: 금액 숫자가 칸을 꽉 채우게 (높이·폭에 맞춰 JS로 최대 크기) */
+.cz .cz-top{grid-template-rows:clamp(42px,13vh,96px)!important;align-items:stretch!important}
+.cz .led{contain:size;display:flex!important;flex-direction:column;justify-content:center;padding:3px 10px!important}
+.cz .led small{flex:none;line-height:1.1}
+.cz .led b{flex:1 1 0;min-height:0;display:block!important;text-align:right;white-space:nowrap;overflow:hidden}
+
+/* v15: 렉 줄이기 - 큰 판 전체에 걸던 drop-shadow 필터 대신 가벼운 box-shadow */
+.cz.m-sec .stb{filter:none!important;box-shadow:0 0 14px color-mix(in srgb,var(--mc) 50%,transparent)}
+.cz.m-zone #rtrack{filter:none!important}
+.cz .led small{font-size:clamp(10px,2.5vh,17px)!important;letter-spacing:2px!important}
 
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -2076,8 +2086,20 @@ const A=window.alert,C=window.confirm;window.alert=m=>A.call(window,tr(String(m)
 applyAll();
 })();
 </script>
-<script>(()=>{const F=b=>{b.style.removeProperty('font-size');const w=b.clientWidth;if(!w)return;let f=parseFloat(getComputedStyle(b).fontSize),n=0;while(b.scrollWidth>w-2&&f>7&&n++<40){f-=0.5;b.style.setProperty('font-size',f+'px','important')}};
-const all=()=>document.querySelectorAll('.cz .led b').forEach(F);const mo=new MutationObserver(ms=>ms.forEach(m=>{const b=(m.target.nodeType===3?m.target.parentNode:m.target).closest&&(m.target.nodeType===3?m.target.parentNode:m.target).closest('.cz .led b');if(b)F(b)}));
-document.querySelectorAll('.cz .led b').forEach(b=>mo.observe(b,{childList:true,characterData:true,subtree:true}));addEventListener('resize',()=>setTimeout(all,50));setTimeout(all,300);new MutationObserver(all).observe(document.getElementById('eterm'),{attributes:true,attributeFilter:['hidden','class']})})();</script>
+<script>(()=>{const C=document.createElement('canvas').getContext('2d');let last='',raf=0;
+const all=()=>{raf=0;const bs=[...document.querySelectorAll('.cz .led b')];if(!bs.length||!bs[0].clientWidth)return;
+ const key=bs.map(b=>b.textContent+'|'+b.clientWidth+'x'+b.clientHeight).join(';');if(key===last)return;last=key;
+ const cs=getComputedStyle(bs[0]);C.font=cs.fontWeight+' 100px '+cs.fontFamily;let m=1e9;
+ for(const b of bs){const w=b.clientWidth,h=b.clientHeight;const tw=C.measureText(b.textContent).width||1;m=Math.min(m,h*0.98,(w-6)*100/tw)}
+ m=Math.max(8,Math.floor(m*2)/2);for(const b of bs){b.style.setProperty('line-height',b.clientHeight+'px','important');b.style.setProperty('font-size',m+'px','important')}};
+const q=()=>{if(!raf)raf=requestAnimationFrame(all)};
+const mo=new MutationObserver(q);document.querySelectorAll('.cz .led b').forEach(b=>mo.observe(b,{childList:true,characterData:true,subtree:true}));
+addEventListener('resize',()=>{last='';q()});setTimeout(q,300);document.fonts&&document.fonts.ready.then(()=>{last='';q()});new MutationObserver(()=>{last='';q()}).observe(document.getElementById('eterm'),{attributes:true,attributeFilter:['hidden']})
+const mid=()=>{const E=document.getElementById('eterm');if(!E||E.hidden)return;const row=E.querySelector('.hcrow'),top=E.querySelector('.cz-top');if(!row||!top)return;
+ row.style.transform='';let bt=null;if(E.classList.contains('m-sec')){const s=document.getElementById('stb');if(s&&s.offsetParent)bt=s.getBoundingClientRect().top}
+ else if(E.classList.contains('m-zone')){const t=document.getElementById('rtrack');{const r=t?t.getBoundingClientRect():{width:0};if(r.width){ch=Math.min(r.height,r.width*0.43);bt=r.top+(r.height-ch)/2}}}
+ if(bt==null)return;const tb=top.getBoundingClientRect().bottom,rr=row.getBoundingClientRect();const want=(tb+bt)/2-rr.height/2-rr.top;if(want>1)row.style.transform='translateY('+Math.round(want)+'px)'};
+const qm=()=>requestAnimationFrame(()=>requestAnimationFrame(mid));addEventListener('resize',qm);new MutationObserver(qm).observe(document.getElementById('eterm'),{attributes:true,attributeFilter:['hidden','class']});setTimeout(qm,400);
+})();</script>
 </body>
 </html>
