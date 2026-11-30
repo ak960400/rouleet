@@ -3,6 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<script>/* 카카오톡 등 앱 안 브라우저는 장기 AI(멀티스레드 엔진)를 못 돌림 → 바깥 브라우저로 열기 */
+(function(){var u=navigator.userAgent||'';
+ if(/KAKAOTALK/i.test(u)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+ window.addEventListener('load',function(){setTimeout(function(){
+  if(window.crossOriginIsolated)return;
+  var d=document.createElement('div');d.id='inapp';
+  d.style.cssText='position:fixed;left:12px;right:12px;bottom:16px;z-index:9999;background:#222;color:#fff;border:2px solid #f5c542;border-radius:14px;padding:14px 16px;font:16px/1.5 sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)';
+  var ios=/iPhone|iPad|iPod/i.test(u);
+  d.innerHTML='<b>이 화면에서는 장기 AI가 안 돌아가요.</b><br>'+(ios?'오른쪽 아래 공유(또는 ⋯) 버튼 → <b>Safari로 열기</b>':'오른쪽 위 ⋮ 버튼 → <b>다른 브라우저로 열기</b>(크롬)')+'를 눌러 주세요.<div style="margin-top:10px;display:flex;gap:8px"><button id="iaOpen" style="flex:1;padding:10px;border:0;border-radius:10px;background:#f5c542;font-weight:bold">바깥 브라우저로 열기</button><button id="iaCopy" style="flex:1;padding:10px;border:0;border-radius:10px;background:#555;color:#fff">주소 복사</button></div>';
+  document.body.appendChild(d);
+  document.getElementById('iaOpen').onclick=function(){var x=location.href;if(/KAKAOTALK/i.test(u))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(x);else if(/Android/i.test(u))location.href='intent://'+x.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';else location.href='x-safari-'+x;};
+  document.getElementById('iaCopy').onclick=function(){var x=location.href;(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(function(){this.textContent='복사됨'}.bind(this),function(){prompt('이 주소를 복사해서 브라우저에 붙여 넣으세요',x)});};
+ },5000)});
+})();</script>
 <script src="coi-serviceworker.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
