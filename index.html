@@ -783,6 +783,28 @@ body:has(#eterm:not([hidden])) .langFab{display:none}
 .cz #rack2 .cbtn.allin{font-size:clamp(9px,min(2.4vh,1.25vw),15px)!important;line-height:1.05;letter-spacing:.5px;--c:#14a05a;background:radial-gradient(circle at 50% 40%,#ffe9a3,#ffb020 45%,#b4470c 100%)!important;color:#3a1200!important;text-shadow:0 1px 0 rgba(255,255,255,.5)!important}
 .ovback{position:absolute;right:14px;bottom:14px;z-index:9;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid #c9a24a;background:linear-gradient(180deg,#2c1a3c,#0c0613);color:#ffe9a8;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer;box-shadow:0 0 12px rgba(255,200,80,.35)}
 #spinOv:has(#ovBet:not([hidden])) .ovback{display:none}
+/* v17 폰(갤럭시 일반): 윗줄 70%, 아래 칩·버튼 80% */
+@media (min-aspect-ratio:16/10){
+.cz .cz-top{grid-template-rows:clamp(30px,9.1vh,68px)!important}
+.cz .led{padding:2px 9px!important}
+.cz .hcrow .cz-cam{height:calc(100% + 4px)!important;margin:-2px 0!important}
+.cz .led small{font-size:clamp(8px,1.9vh,13px)!important;letter-spacing:1.5px!important}
+.cz .cz-tb .ebtn.sm{font-size:clamp(10px,2.9vh,16px)!important}
+.cz #rack2 .cbtn{width:clamp(28px,min(10.8vh,5.45vw),77px)!important;height:clamp(28px,min(10.8vh,5.45vw),77px)!important;font-size:clamp(10px,min(2.65vh,1.4vw),17px)!important}
+.cz #rack2 .cbtn.allin{font-size:clamp(8px,min(1.95vh,1vw),12px)!important}
+.cz .ebtm .rb{width:clamp(27px,min(9.6vh,4.7vw),67px)!important;height:clamp(27px,min(9.6vh,4.7vw),67px)!important;font-size:clamp(14px,min(3.7vh,1.9vw),26px)!important}
+.cz .ebtm .rb em{font-size:clamp(6px,min(1.6vh,.85vw),11px)!important}
+.cz .ebtm .spin2{min-height:clamp(27px,min(9.6vh,4.7vw),67px)!important;font-size:clamp(13px,min(3.4vh,1.85vw),24px)!important}
+}
+/* v17 폴드: WIN 칸 없애고 크레딧·베팅 2칸, 메뉴 버튼 80% 정사각, 윗줄 낮게 */
+@media (max-aspect-ratio:16/10){
+.cz .led.win{display:none!important}
+.cz .cz-top{grid-template-columns:repeat(2,minmax(0,1fr)) auto!important;grid-template-rows:clamp(46px,9.6vh,82px)!important}
+.cz .led{padding:2px 8px!important}
+.cz .led small{font-size:clamp(9px,2vh,15px)!important}
+.cz .cz-tb{--bs:clamp(38px,7.3vh,62px);grid-auto-columns:var(--bs)!important;align-self:start!important;padding-top:calc((clamp(46px,9.6vh,82px) - var(--bs))*.3)}
+.cz .cz-tb .ebtn.sm{width:var(--bs)!important;height:var(--bs)!important;min-height:0!important;font-size:clamp(10px,1.95vh,15px)!important;padding:0 2px!important;white-space:normal!important;line-height:1.1!important;word-break:keep-all}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1550,7 +1572,16 @@ function covHs(h){document.querySelectorAll('#stb button.cov').forEach(b=>b.clas
 function exMsg(ns,txt){return;const st=$('eStat');st.className='estat won';st.textContent=`${exName(ns)} ${ns.map(lab).join('·')} · ${payOf(ns.length)}:1${txt||''}`;clearTimeout(flash._t);flash._t=setTimeout(()=>updTerm(),2200)}
 function placeEx(ns,a=chip,el,quiet){if(spinning)return;if(a>avail()){flash('코인이 부족해요.');return}const k=ns.join('-');GH=null;if(el&&!quiet)flyChip(el,a);eState='go';exB[k]=exB[k]||{ns,a:0};exB[k].a+=a;log.push({t:'x',k,a});renderBets();exMsg(ns,` · ${fmtS(exB[k].a)}`)}
 /* ---- 영역 베팅 트랙: 휠 순서대로 숫자를 타원(경기장 모양)에 늘어놓음 ---- */
-const RT={a:300,r:150,cx:500,cy:215,w:76};
+const RT={a:300,r:150,cx:500,cy:215,w:76,dx:0,dy:0,gs:1,VW:1000,VH:430};
+
+function fitTrack(force){const t=$('rtrack');if(!t)return;const R=t.getBoundingClientRect();if(!R.width||!R.height)return;
+  let k=R.width/R.height;k=Math.max(1.6,Math.min(6,k));let VW=1000,VH=430,a=300,r=150,ext=0;
+  if(k>1000/430){VW=Math.round(430*k);a=300+(VW-1000)/2}else{VH=Math.round(1000/k);ext=Math.min(60,(VH-430)/2);r=150+ext;a=300-ext}
+  const key=VW+'x'+VH;if(!force&&t.dataset.vb===key)return;t.dataset.vb=key;
+  Object.assign(RT,{a,r,cx:VW/2,cy:VH/2,dx:(VW-1000)/2,dy:(VH-430)/2,gs:Math.min(1.7,Math.max(1,a/300)),VW,VH});
+  t.setAttribute('viewBox',`0 0 ${VW} ${VH}`);buildTrack();try{updTrack()}catch(e){}}
+let _ftR=0;const qFit=()=>{if(!_ftR)_ftR=requestAnimationFrame(()=>{_ftR=0;fitTrack()})};
+try{new ResizeObserver(qFit).observe($('rtrack'))}catch(e){addEventListener('resize',qFit)}
 function rtPt(s,o){const{a,r,cx,cy}=RT,P=4*a+2*Math.PI*r;s=((s%P)+P)%P;
   if(s<2*a)return[cx-a+s,cy-r-o];s-=2*a;if(s<Math.PI*r){const t=-Math.PI/2+s/r;return[cx+a+(r+o)*Math.cos(t),cy+(r+o)*Math.sin(t)]}
   s-=Math.PI*r;if(s<2*a)return[cx+a-s,cy+r+o];s-=2*a;const t=Math.PI/2+s/r;return[cx-a+(r+o)*Math.cos(t),cy+(r+o)*Math.sin(t)]}
@@ -1578,7 +1609,7 @@ function buildTrack(){const{a,r,cx,cy,w}=RT,P=4*a+2*Math.PI*r,L=P/N,s0=4*a+1.5*M
      const ci=big[0]+(big[1]-big[0]>=6?1.2:.15),[cx_,cy_]=rtPt(s0+ci*L,om);CALLP[k]=[cx_,cy_];body+=`<circle class="cb" cx="${cx_}" cy="${cy_}" r="3" fill="none"/>`}
     h+=`<g class="call" data-call="${k}" role="button" tabindex="0" aria-label="${nm} 묶음 베팅 ${callSet(k).length}칸">${body}</g>`});
   // 가운데 작은 숫자표 (눌러서 바로 그 숫자에)
-  {const gx0=262,gx1=738,gy0=172,gy1=258,cw=(gx1-gx0)/13,ch=(gy1-gy0)/3;let g=`<rect class="mgf" x="${gx0-4}" y="${gy0-4}" width="${gx1-gx0+8}" height="${gy1-gy0+8}" rx="6" fill="#0d4a30" stroke="#e9c46a" stroke-width="1.5" style="cursor:pointer"/>`;
+  {const gw=476*RT.gs,gx0=RT.cx-gw/2,gx1=RT.cx+gw/2,gy0=172+RT.dy,gy1=258+RT.dy,cw=(gx1-gx0)/13,ch=(gy1-gy0)/3;let g=`<rect class="mgf" x="${gx0-4}" y="${gy0-4}" width="${gx1-gx0+8}" height="${gy1-gy0+8}" rx="6" fill="#0d4a30" stroke="#e9c46a" stroke-width="1.5" style="cursor:pointer"/>`;
     const cell=(n,x,y,wd,ht)=>`<g class="mg" data-n="${n}" role="button" aria-label="${lab(n)}"><rect x="${x+1}" y="${y+1}" width="${wd-2}" height="${ht-2}" rx="2" fill="${F[col(n)]}" stroke="#fff" stroke-opacity=".45" stroke-width="1"/><text x="${x+wd/2}" y="${y+ht/2}" text-anchor="middle" dominant-baseline="central" font-family="Oswald" font-size="15" fill="#fff" pointer-events="none">${lab(n)}</text></g>`;
     if(G.type==='us'){g+=cell(37,gx0,gy0,cw,ch*1.5)+cell(0,gx0,gy0+ch*1.5,cw,ch*1.5)}else g+=cell(0,gx0,gy0,cw,ch*3);
     for(let n=1;n<=36;n++){const c=Math.floor((n-1)/3),rr=2-((n-1)%3);g+=cell(n,gx0+cw*(c+1),gy0+ch*rr,cw,ch)}h+=g}
@@ -2095,17 +2126,17 @@ applyAll();
 })();
 </script>
 <script>(()=>{const C=document.createElement('canvas').getContext('2d');let last='',raf=0;
-const all=()=>{raf=0;const bs=[...document.querySelectorAll('.cz .led b')];if(!bs.length||!bs[0].clientWidth)return;
+const all=()=>{raf=0;const bs=[...document.querySelectorAll('.cz .led b')].filter(b=>b.offsetParent);if(!bs.length||!bs[0].clientWidth)return;
  const key=bs.map(b=>b.textContent+'|'+b.clientWidth+'x'+b.clientHeight).join(';');if(key===last)return;last=key;
  const cs=getComputedStyle(bs[0]);C.font=cs.fontWeight+' 100px '+cs.fontFamily;let m=1e9;
- for(const b of bs){const w=b.clientWidth,h=b.clientHeight;const tw=C.measureText(b.textContent).width||1;m=Math.min(m,h*0.98,(w-6)*100/tw)}
+ const FOLD=matchMedia('(max-aspect-ratio:16/10)').matches,REF=FOLD?C.measureText('$100,000,000').width:0;for(const b of bs){if(!b.offsetParent)continue;const w=b.clientWidth,h=b.clientHeight;const tw=Math.max(REF,C.measureText(b.textContent).width||1);m=Math.min(m,h*0.92,(w-6)*100/tw)}
  m=Math.max(8,Math.floor(m*2)/2);for(const b of bs){b.style.setProperty('line-height',b.clientHeight+'px','important');b.style.setProperty('font-size',m+'px','important')}};
 const q=()=>{if(!raf)raf=requestAnimationFrame(all)};
 const mo=new MutationObserver(q);document.querySelectorAll('.cz .led b').forEach(b=>mo.observe(b,{childList:true,characterData:true,subtree:true}));
 addEventListener('resize',()=>{last='';q()});setTimeout(q,300);document.fonts&&document.fonts.ready.then(()=>{last='';q()});new MutationObserver(()=>{last='';q()}).observe(document.getElementById('eterm'),{attributes:true,attributeFilter:['hidden']})
 const mid=()=>{const E=document.getElementById('eterm');if(!E||E.hidden)return;const row=E.querySelector('.hcrow'),top=E.querySelector('.cz-top');if(!row||!top)return;
  row.style.transform='';let bt=null;if(E.classList.contains('m-sec')){const s=document.getElementById('stb');if(s&&s.offsetParent)bt=s.getBoundingClientRect().top}
- else if(E.classList.contains('m-zone')){const t=document.getElementById('rtrack');{const r=t?t.getBoundingClientRect():{width:0};if(r.width){ch=Math.min(r.height,r.width*0.43);bt=r.top+(r.height-ch)/2}}}
+ else if(E.classList.contains('m-zone')){const t=document.getElementById('rtrack');{const r=t?t.getBoundingClientRect():{width:0};if(r.width){ch=Math.min(r.height,r.width*t.viewBox.baseVal.height/t.viewBox.baseVal.width);bt=r.top+(r.height-ch)/2}}}
  if(bt==null)return;const tb=top.getBoundingClientRect().bottom,rr=row.getBoundingClientRect();const want=(tb+bt)/2-rr.height/2-rr.top;if(want>1)row.style.transform='translateY('+Math.round(want)+'px)'};
 const qm=()=>requestAnimationFrame(()=>requestAnimationFrame(mid));addEventListener('resize',qm);new MutationObserver(qm).observe(document.getElementById('eterm'),{attributes:true,attributeFilter:['hidden','class']});setTimeout(qm,400);
 })();</script>
