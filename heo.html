@@ -1,0 +1,989 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>허선생 룰렛 예측 프로그램</title>
+<meta name="claude:search" content="룰렛 결과 숫자를 적어 넣으면 여섯 가지 방식(휠 3칸 이내, 같은 번호, 이웃 유형, 동일 이동거리, 확률 밀도 휠, 패턴 감지)으로 다음 섹타를 예측하고, 실제 결과가 예측보다 올라갔는지 그대로인지 내려갔는지를 화살표 흐름으로 쌓아 보여 주는 기록 도구입니다. 테이블별로 기록과 시간이 서버에 저장되고, 자리를 비웠다 돌아오면 구분선이 들어갑니다. 짙은 남색 바탕에 전광판 줄과 작은 휠 그림이 있는 휴대폰용 화면입니다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121829;--panel:#1d2540;--line:#2f3a5e;--ink:#f3f5fb;--dim:#9aa5c4;--s1:#63e6be;--s2:#ffd43b;--s3:#e599f7;--up:#ff8787;--side:#f3f5fb;--down:#74c0fc;--red:#e03142;--blk:#0a0d18;--grn:#12a058;--hist:#171e35;--soft:#2a3354}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+.num{font-family:"Space Grotesk","Noto Sans KR",sans-serif}
+header{display:flex;gap:10px;align-items:center;padding-block:10px 8px;flex-wrap:wrap}
+h1{font-size:17px;margin:0;flex:none;font-weight:800;cursor:pointer}
+.top2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:12px;align-items:center;margin-top:12px}
+.top2 svg{order:2;justify-self:end}
+#wheel{width:100%;max-width:180px;display:block}
+#wheel text{font:700 8px "Space Grotesk",sans-serif;fill:#121829}
+.fin{display:grid;gap:8px}.lb2{font-size:13px;color:var(--dim)}
+#nin{font-size:24px;font-weight:700;width:6em;flex:1 1 6em;text-align:center}
+#nadd{background:var(--s2);color:#121829;font-weight:700;border:0;flex:0 0 auto}
+#undo{color:var(--up)}
+select,input,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
+select,input,textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+button{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--s2);outline-offset:2px}
+.tl2{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);flex:1 1 220px;max-width:340px}
+#tsel{min-height:44px;padding:4px 10px;font-weight:700;flex:1;min-width:12em;border-color:#ffd43b88}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tabs{display:none;gap:6px;margin-bottom:8px}.tabs button{flex:1;font-size:14px;padding:0 4px;white-space:nowrap}.tabs button.on{border-color:var(--s2);background:var(--s2);color:#121829}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
+.card h2{font-size:14px;margin:0;color:var(--dim);font-weight:600}
+.big{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.big b{font-size:52px;line-height:1;font-weight:700}
+.big span{font-size:15px;color:var(--dim)}
+.why{font-size:13px;color:var(--dim);min-height:1.4em;overflow-wrap:anywhere}
+.map{display:flex;gap:6px;margin-top:6px;font-size:14px;flex-wrap:wrap}
+.map i{font-style:normal;padding:2px 7px;border-radius:7px;background:var(--soft)}
+.strip{margin-top:8px;display:flex;flex-wrap:wrap;gap:1px 3px;font-size:19px;font-weight:700;line-height:1.1;min-height:26px}
+.cnt{font-size:13px;color:var(--dim);margin-top:4px}
+.u{color:var(--up)}.r{color:var(--side)}.d{color:var(--down)}
+.nbw{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 2px}
+.evs{display:flex;flex-wrap:wrap;gap:4px;font-size:16px}.evs span{background:var(--soft);border-radius:7px;padding:1px 7px}.evs i{font-style:normal;font-weight:700}
+.upd{font-size:13px;line-height:1.4;background:var(--soft);border-radius:8px;padding:5px 8px;margin:6px 0}
+.nbx{margin-left:auto;display:grid;justify-items:center;gap:3px}.nbl{font-size:13px;color:var(--dim)}
+.nb{display:flex;gap:3px}.nb span{width:2.3em;height:2.3em;display:grid;place-items:center;border-radius:8px;font-weight:700;color:#121829;font-size:15px}
+.nb span.me{outline:3px solid #fff;outline-offset:1px}
+.b1{background:var(--s1)}.b2{background:var(--s2)}.b3{background:var(--s3)}
+.tys{display:grid;gap:3px;font-size:14px;letter-spacing:0;color:var(--dim)}.tys div{padding:1px 6px;border-radius:6px}.tys div.on{background:var(--soft);color:var(--ink);font-weight:600}
+.tys b{letter-spacing:2px;font-weight:700}
+.board{background:var(--blk);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:10px;color:#fff}
+.board .lb{font-size:13px;color:#b9c2cb;display:flex;justify-content:space-between}
+.lastb{min-height:40px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);border-color:#ffd43b88}.lastb b{font-size:22px;color:var(--ink)}.lastb span{color:#121829;background:var(--s2);border-radius:6px;padding:1px 6px;font-weight:700}
+.fixrow{display:flex;gap:8px;margin-top:10px}
+#esave{background:var(--s2);color:#121829;font-weight:700;border:0}#eback{color:var(--ink)}
+.aitog{color:var(--s1)!important;border-color:var(--s1)!important}
+.hw{width:100%;max-width:240px;display:block;margin:6px auto}.hw text{font:700 8px "Space Grotesk",sans-serif}
+.hw{cursor:zoom-in}
+.ov{position:fixed;inset:0;z-index:50;background:#0a0d18f2;display:grid;place-items:center;align-content:center;gap:10px;padding:max(16px,env(safe-area-inset-top,0px)) 16px}
+.ovw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:1100px;overflow-y:auto;max-height:86vh}
+.ovc{background:#171e35;border:1px solid #2f3a5e;border-radius:14px;padding:8px}.ovc.base{border:2px solid #ff8787}
+.ov svg{width:100%;height:auto;display:block}.ov svg text{font:700 8px "Space Grotesk",sans-serif}
+.ov p{color:#9aa5c4;font-size:13px;text-align:center;margin:0}.ovt{color:#fff;font-weight:700;font-size:16px;text-align:center}
+.pdots{display:flex;gap:3px;align-items:center;margin-top:6px;flex-wrap:wrap}.pl{font-size:13px;color:var(--dim);width:2.6em}.pd{width:1.7em;height:1.7em;display:grid;place-items:center;border-radius:6px;font-size:13px;color:#121829}.pb{background:#ff8787}.ps{background:#74c0fc}.pnote{font-size:13px;color:var(--dim);margin-top:4px}
+.pex{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pex span{background:#ffd43b;color:#121829;font-weight:700;border-radius:7px;padding:2px 8px;font-size:14px}
+.tl2.ml{margin-left:0;flex:0 1 auto}#wtog{min-height:44px;padding:4px 8px;font-weight:700;border-color:#12a058}
+#mtog{min-height:44px;padding:4px 10px;font-weight:700;border-color:var(--s1)}
+.h2r{display:flex;align-items:center;gap:8px;justify-content:space-between}.h2r h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dwsel{min-height:36px;padding:2px 8px;font-size:14px;border-color:#ff8787}
+.seg{display:flex;gap:4px;align-items:center;margin:6px 0;flex-wrap:wrap}.seg span{font-size:13px;color:var(--dim);margin-right:2px}.seg button{min-height:36px;padding:0 10px;font-size:14px}.seg button.on{background:#ff8787;color:#121829;border-color:#ff8787;font-weight:700}
+.pline{margin-top:8px;font-size:14px;color:#e9ecef;line-height:1.4}.pline b{color:#121829;background:#ffd43b;border-radius:6px;padding:1px 6px;margin-right:4px}
+.help h3{font-size:17px;margin:14px 0 4px;color:var(--s2)}.help h4{font-size:16px;margin:12px 0 2px}.help p,.help li{font-size:15px;line-height:1.6;margin:4px 0}.help ul,.help ol{padding-left:1.2em;margin:4px 0}
+.hcl{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.hcl span{border-radius:7px;padding:1px 7px;font:700 14px "Space Grotesk",sans-serif;color:#fff;display:flex;gap:4px;align-items:baseline}.hcl i{font-style:normal;font-size:13px;color:#ffd43b}.hr{background:#d62f3c}.hb{background:#0b0b0f;border:1px solid #3a4570}.hg{background:#12a058}
+.aiq{margin:0 0 6px!important;padding:2px 10px!important;border:2px solid var(--s1)!important}.aiq summary{min-height:40px;flex-wrap:wrap;gap:4px 10px;font-weight:400}.aiq summary b{font-size:20px}.aqt{background:var(--s1);color:#121829;font-weight:700;border-radius:6px;padding:1px 7px}.aq2{font-size:13px;color:var(--dim)}.aq3{font-size:13px;color:var(--dim)}.aqr{flex:1 1 100%;font-size:14px;line-height:1.35;color:var(--ink)}.aiq summary .aqr b{font-size:13px;color:var(--s1);margin-right:4px}.aiq summary{padding:4px 0}
+.row{grid-template-columns:2.6em 3.2em 5.6em repeat(3,minmax(0,1fr))!important}
+@media(max-width:639px){.row{grid-template-columns:2.6em 3.2em 5.6em minmax(0,1fr)!important}}
+.ac{font-size:14px;white-space:nowrap}.ac b{font-size:16px}.aok{color:#63e6be;font-weight:700}.ano{color:#ff8787;font-weight:700}.aqs{font-size:15px;letter-spacing:1px}.aqs i{font-style:normal}
+.aqb{font-size:16px;margin-left:4px}
+.vb{background:#ffd43b;color:#121829;border-radius:12px;padding:8px 10px;margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:600}.vb span{flex:1 1 240px}.vb button{background:#121829;color:#fff;border:0;min-height:40px}
+body.past .board{outline:2px dashed #ffd43b}
+.bd .ed,#hist .ed{cursor:pointer}
+.aqd{font-size:14px;line-height:1.6;padding-bottom:8px}
+.aib{background:var(--s1);color:#121829;font-weight:700;border-radius:10px;padding:6px 10px;margin-bottom:10px;text-align:center}
+.ebn{margin-top:6px;font-size:14px;color:var(--s2);text-align:center}
+body.edit .ed .chip{outline:2px dashed var(--s2);outline-offset:1px;cursor:pointer}
+#qdel{color:var(--up)}.fixrow button{flex:1;color:var(--up)}
+.qf{display:flex;gap:8px;margin-bottom:10px}.qf input{flex:1;font-size:24px;font-weight:700;text-align:center}.qadd{background:var(--s2);color:#121829;font-weight:700;border:0}
+.bd{display:flex;flex-wrap:wrap;gap:6px 12px;padding-top:6px}
+.grp{display:flex;gap:4px}
+.bd .chip{width:2.2em;height:2.2em;font-size:15px;border:2px solid transparent}
+.bd .cB{background:#262f4d}
+.bd .grp:first-child .ed:first-child .chip{border-color:#ffd43b}
+.bd small{display:block;font-size:13px;color:#b9c2cb}
+.c1{color:var(--s1)}.c2{color:var(--s2)}.c3{color:var(--s3)}
+#hist{margin-top:12px;background:var(--hist);border:1px solid var(--line);border-radius:16px;max-height:44vh;overflow-y:auto;overflow-x:hidden;padding:6px 8px}
+.row{display:grid;color:var(--ink);grid-template-columns:2.6em 3.2em repeat(3,minmax(0,1fr));gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.row.nx{background:#2b3460;border-radius:10px}
+.nq{background:transparent;color:var(--ink)!important;border:2px dashed var(--dim)}
+.hd{font-size:13px;color:var(--dim);position:sticky;top:-6px;background:var(--hist);z-index:1}
+.t{font-size:13px;color:var(--dim)}
+.chip{display:inline-grid;place-items:center;width:2.6em;height:2.1em;border-radius:8px;font-weight:700;font-size:16px}
+.cR{background:var(--red)}.cB{background:var(--blk)}
+.chip,.pad button.cR,.pad button.cB,.pad button.cG{color:#fff}.cG{background:var(--grn)}
+.m{display:flex;align-items:center;gap:6px;min-width:0}
+.m .ps{font-weight:700;font-size:18px;flex:none}
+.m .mk{font-size:22px;font-weight:700;flex:none;width:1em;text-align:center}
+.m .w{font-size:13px;color:var(--dim);overflow-wrap:anywhere;line-height:1.25}
+#hist .m{border-left:1px solid var(--line);padding-left:8px;align-self:stretch}
+.w2{font-size:14px;color:var(--dim);white-space:nowrap}.w2 b{font-size:18px}.tg{font-size:13px;color:var(--dim);background:var(--soft);border-radius:6px;padding:0 5px;white-space:nowrap}
+#hist .m{flex-wrap:wrap}
+.w3{font-size:13px;font-weight:700;white-space:nowrap}
+#hist .m{gap:4px}
+.na{color:#6c7693;font-weight:700}
+.gap{text-align:center;font-size:13px;color:var(--s2);padding:8px 0;border-bottom:1px dashed #ffd43b88}
+.empty{color:var(--dim);font-size:15px;padding:18px 6px;text-align:center}
+.pad{margin-top:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pad button{min-height:48px;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:20px;border:0;padding:0}
+.pad .z{grid-column:span 3}
+.pad .sep{grid-column:1/-1;height:2px;background:var(--line);margin:2px 0}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tools button{flex:1 1 30%}
+#undo{color:var(--up)}
+details{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 12px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+details .in{padding-bottom:12px;display:grid;gap:8px}
+.line{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.line>*{flex:1 1 auto}
+textarea{width:100%;min-height:70px;resize:vertical}
+.tl{display:grid;gap:6px}
+.ti{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;text-align:left;padding:8px 10px;min-height:auto}
+.ti.on{border-color:var(--s2);border-width:2px}
+.ti .s{font-size:13px;color:var(--dim)}
+.ti .st{grid-column:1/-1;font-size:16px;font-weight:700;letter-spacing:1px}
+.note{font-size:13px;color:var(--dim)}
+.sync{font-size:13px;color:var(--dim);flex:none}.sync.ok{color:var(--s2)}.sync.err{color:var(--s3)}
+#toast{color:#fff;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#000c;padding:8px 14px;border-radius:10px;font-size:14px}
+@media(max-width:639px){.tabs{display:flex}.cards{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:2.6em 3.2em minmax(0,1fr)}
+body[data-v="1"] .k2,body[data-v="1"] .k3,body[data-v="2"] .k1,body[data-v="2"] .k3,body[data-v="3"] .k1,body[data-v="3"] .k2{display:none}}
+@media(max-width:420px){.big b{font-size:44px}.row{gap:4px}}
+header{flex-wrap:nowrap!important;gap:6px!important}
+header>*{flex:0 0 auto}
+header .tl2{margin:0!important;max-width:none!important;flex:0 0 auto!important}
+header .tl2.tt{flex:1 1 0!important;min-width:0!important}
+header select{min-width:0!important;min-height:40px!important;padding:2px 2px 2px 6px!important;font-size:14px!important}
+header{padding-block:4px 4px!important}
+.board{padding:6px 10px!important;margin-bottom:6px!important}.board .lb{display:none!important}.bd{padding-top:0!important;gap:4px 10px!important}
+.pline{margin-top:4px!important}
+.card{padding:8px 10px!important}.cards{gap:6px!important}
+.big{margin-top:0!important}.big b{font-size:38px!important}
+.why{font-size:13px!important;line-height:1.35!important}
+.upd{margin:3px 0!important;padding:3px 7px!important}
+.strip{margin-top:4px!important;font-size:17px!important}.cnt{margin-top:2px!important}
+#hist{margin-top:6px!important}
+.tabs{margin-bottom:6px!important}.tabs button{min-height:36px!important}
+.hw{max-width:200px!important;margin:2px auto!important}
+#tsel{width:100%;min-width:0!important}
+.lastb{min-height:40px!important;padding:0 8px!important;gap:4px!important}.lastb b{font-size:18px!important}
+header claude-share{flex:0 0 auto}
+.sync{position:absolute;right:16px;top:52px;font-size:12px}
+body{position:relative}
+body.one .cards{grid-template-columns:minmax(0,1fr)!important}
+.hbk{min-height:40px;padding:0 8px;font-size:14px;font-weight:700;border-color:#ffd43b88}
+body.one .card.k1{display:block!important}body.one .tabs{display:none!important}body.one .k2,body.one .k3{display:none!important}body.one #hist .m.k1{display:flex!important}body.one .hd .k1{display:inline!important}
+body.one .row{grid-template-columns:2.6em 3.2em 5.6em minmax(0,1fr)!important}
+.upd b{color:var(--ink)}
+</style>
+
+<div class="wrap">
+<header>
+  <label class="tl2 ml"><select id="wtog" aria-label="휠 종류"><option value="us">미국</option><option value="eu">유럽</option></select></label>
+  <button id="lastb" type="button" class="lastb"><b class="num" id="lastn">–</b> <span>입력</span></button>
+  <label class="tl2 ml"><select id="mtog" aria-label="예측 모드 선택"></select></label>
+  <span id="sync" class="sync">불러오는 중</span>
+  <button type="button" id="hbk" class="hbk" hidden>← 홈</button>
+  <label class="tl2 tt"><select id="tsel" aria-label="테이블 선택"></select></label>
+</header>
+
+<form id="qf" class="qf" hidden autocomplete="off"><input id="qin" inputmode="numeric" enterkeyhint="done" maxlength="2" placeholder="다음 숫자"><button type="submit" class="qadd">넣기</button><button type="button" id="qdel" hidden>삭제</button><button type="button" id="qx">닫기</button></form>
+<div class="vb" id="vb" hidden><span id="vbt"></span><button type="button" id="vbx">현재로 돌아가기</button></div>
+<div class="board"><div class="lb"><span>전광판 · 왼쪽이 최신</span><span id="bcnt"></span></div><div class="bd num" id="bd"></div><div class="pline" id="pline"></div></div>
+<div class="aib" id="aib" hidden>지금은 AI 추천 예측 모드예요 · 숫자 기록은 그대로예요</div>
+<details class="aiq" id="aiq" hidden></details>
+<div class="tabs" id="tabs"><button data-v="1" class="on">① 3칸</button><button data-v="2">② 같은 번호</button><button data-v="3">⑥ 이웃 유형</button></div>
+<div class="cards">
+  <section class="card k1" id="c1">
+    <h2>① 3칸 이내 모드</h2>
+    <div class="big"><b id="p1" class="num">–</b><span id="p1s"></span></div>
+    <div class="upd" id="u1" hidden></div>
+    <div class="why" id="w1"></div>
+    <div class="map" id="mp1" hidden></div>
+    <div class="strip num" id="st1"></div>
+    <div class="cnt" id="ct1"></div>
+  </section>
+  <section class="card k2" id="c2">
+    <div class="h2r"><h2>② 같은 번호 모드</h2><select id="dwsel" aria-label="확률 밀도 기준 판수" hidden><option value="5">최근 5판</option><option value="15">최근 15판</option><option value="30">최근 30판</option><option value="50">최근 50판</option></select></div>
+    <svg id="hw2" class="hw" viewBox="-104 -104 208 208" hidden aria-label="확률 밀도 휠"></svg><div id="hc2"></div>
+    <div class="big"><b id="p2" class="num">–</b><span id="p2s"></span></div>
+    <div class="upd" id="u2" hidden></div>
+    <div class="why" id="w2"></div>
+    <div class="map" id="mp2" hidden></div>
+    <div class="strip num" id="st2"></div>
+    <div class="cnt" id="ct2"></div>
+  </section>
+  <section class="card k3" id="c3">
+    <h2>⑥ 이웃 유형 모드</h2>
+    <div class="big"><b id="p3" class="num">–</b><span id="p3s"></span><div class="nbx"><div class="nb num" id="nb3"></div><div class="nbl" id="nbl3"></div></div></div>
+    <div class="upd" id="u3" hidden></div>
+    <div class="why" id="w3"></div>
+    <div class="map" id="mp3" hidden></div>
+    <div class="strip num" id="st3"></div>
+    <div class="cnt" id="ct3"></div>
+  </section>
+</div>
+
+<div id="hist"></div>
+<div class="fixrow" hidden><button type="button" id="aitog" class="aitog">AI 추천 예측 모드 보기</button></div>
+<div class="fixrow"><button type="button" id="fix">숫자 수정하기</button><button type="button" id="esave" hidden>저장</button><button type="button" id="eback" hidden>뒤로 (저장 안 함)</button></div><div class="ebn" id="ebn" hidden>수정 모드: 위 전광판이나 아래 기록에서 고칠 숫자를 누르세요</div>
+<div class="top2 low" hidden>
+  <svg id="wheel" viewBox="-104 -104 208 208" aria-label="휠 숫자 배열"></svg>
+  <form id="fin" class="fin" autocomplete="off">
+    <label for="nin" class="lb2">나온 숫자 적기 (00은 0 두 번)</label>
+    <div class="line"><input id="nin" inputmode="numeric" enterkeyhint="done" placeholder="예: 17" maxlength="2"><button id="nadd" type="submit">넣기</button></div>
+    <div class="line"><button id="undo" type="button">마지막 지우기</button><button id="brk" type="button">자리 비움 표시</button></div>
+  </form>
+</div>
+
+
+<details id="dbulk">
+  <summary>이니셜 데이터 입력</summary>
+  <div class="in">
+    <div class="note">전광판에 보이는 순서 그대로 띄어 적으세요. 첫 숫자가 가장 최근이에요. 예: 17 22 16 00 5 (17이 최신)</div>
+    <textarea id="bulk" placeholder="17 22 16 00 5 ..."></textarea>
+    <div class="line">
+      <select id="border" aria-label="입력 순서"><option value="new">첫 숫자가 최신 (전광판 순서)</option><option value="old">첫 숫자가 가장 오래된 것</option></select>
+      <button id="bgo">넣기</button>
+    </div>
+  </div>
+</details>
+
+<details id="dtab">
+  <summary>테이블 수정 (추가·이름 바꾸기·삭제)</summary>
+  <div class="in">
+    <div class="line"><input id="tname" placeholder="테이블 이름 (예: 엘리베이터 앞 흡연실 쪽)"><button id="tnew">새 테이블 추가</button></div>
+    <div class="line"><button id="tren">지금 테이블 이름 바꾸기</button><button id="tdel">지금 테이블 삭제</button></div>
+    <div class="line"><button id="trev">순서가 거꾸로 들어갔으면: 지금 테이블 순서 뒤집기</button></div>
+    <div class="note">테이블별 최근 흐름 (①②③ 최근 10개)</div>
+    <div class="tl" id="tlist"></div>
+  </div>
+</details>
+
+<details>
+  <summary>설정</summary>
+  <div class="in">
+    <label class="line">자리 비운 이전 기록도 찾기
+      <select id="ocross"><option value="1">찾음 (끊긴 곳은 이어 보지 않음)</option><option value="0">지금 구간 안에서만</option></select></label>
+    <label class="line">이 시간 넘게 비면 구분선(분)
+      <input id="ogap" type="number" min="1" max="600" inputmode="numeric"></label>
+    <div class="line"><button id="bk">백업 복사</button><button id="rs">백업 붙여 넣어 복원</button></div>
+    <textarea id="bktxt" placeholder="복원할 때 백업 내용을 여기에 붙여 넣으세요" hidden></textarea>
+    <div class="note">기록은 숫자를 넣을 때마다 서버에 자동 저장돼요. 다른 폰이나 PC에서 이 링크를 열어도 그대로 보여요. 백업은 혹시 모를 때를 위한 예비용이에요.</div>
+  </div>
+</details>
+<details id="help">
+  <summary>도움말 (처음 쓰는 분은 꼭 읽어 보세요)</summary>
+  <div class="in help">
+
+<h3>0. 이 프로그램은 무엇인가요</h3>
+<p>룰렛 테이블에서 나온 숫자를 차례로 적어 두면, 여러 "보는 방법(모드)"(미국식 7개, 유럽식 6개)으로 다음 판이 어느 쪽으로 갈지를 예측해 보여 주고, 그 예측이 실제로 어떻게 됐는지를 계속 쌓아 주는 기록 도구예요.</p>
+<p>중요한 전제가 하나 있어요. 공정한 룰렛은 매 판이 서로 독립이라, 어떤 모드도 확률 자체를 바꾸지는 못해요. 이 프로그램의 목적은 "맞히는 기계"가 아니라, 감정에 휩쓸리지 않고 정해 둔 규칙대로 테이블의 최근 흐름을 차분하게 보는 것이에요. 화가 나서 한쪽만 쫓아가거나 갑자기 판돈을 키우는 걸 막는 브레이크로 쓰세요.</p>
+
+<h3>1. 꼭 알아야 할 기본 용어</h3>
+<ul>
+<li><b>섹타</b>: 숫자를 세 묶음으로 나눈 것이에요. 1섹타 = 1~12와 0·00, 2섹타 = 13~24, 3섹타 = 25~36. 예) 7은 1섹타, 21은 2섹타, 00은 1섹타.</li>
+<li><b>섹타는 돌고 도는 순서</b>예요. 1 → 2 → 3 → 다시 1. 그래서 "한 섹타 위로"는 1→2, 2→3, 3→1이고, "한 섹타 아래로"는 1→3, 2→1, 3→2예요. 예) 3섹타를 예측했는데 1섹타가 나왔으면, 3에서 한 칸 올라간 것이라 "올림(↑)"이에요.</li>
+<li><b>휠</b>: 실제 룰렛 원판의 숫자 순서예요. 숫자 크기 순서가 아니라 원판에 붙어 있는 순서라서, 17 바로 옆은 5와 32예요. "몇 칸 옆"이라고 할 때는 항상 이 원판 순서로 세요.</li>
+<li><b>미국식 / 유럽식</b>: 맨 위 첫 칸에서 테이블마다 고를 수 있어요. 미국식은 0과 00이 있는 38칸, 유럽식은 0만 있는 37칸이에요. 고르면 그 테이블의 모든 계산(칸 수, 맞은편, 이웃, 밀도 휠)이 그 원판 순서로 다시 계산돼요. 유럽식 테이블에서는 00을 넣을 수 없어요.</li>
+<li><b>맞은편·대각수</b>(미국식에서만 씀): 미국식 휠에서 정반대 자리예요. 예) 17의 맞은편은 18, 22의 맞은편은 21. ① 3칸 이내에서는 맞은편도 "같은 자리"로 보고, ② 같은 번호에서는 대각수를 같은 번호로 봐요. 유럽식에서는 대각수를 쓰지 않아요.</li>
+<li><b>반시계 칸수</b>: 휠에서 반시계 방향으로 몇 칸 갔는지예요. 동일 이동 패턴과 보폭 분석이 이걸로 세요. 자세한 예는 4번에 있어요.</li>
+</ul>
+
+<h3>2. 예측 결과 표시 원칙 (↑ → ↓)</h3>
+<p>모든 섹타 예측은 다음 숫자가 나오면 이렇게 채점돼요.</p>
+<ul>
+<li><b class="u">↑ 올림</b>: 실제가 예측보다 한 섹타 위. 예) 2섹 예측 → 실제 3섹.</li>
+<li><b class="r">→ 성공(그대로)</b>: 예측한 섹타가 그대로 나옴. 기록 표에는 "성공"으로 표시돼요. 예) 2섹 예측 → 실제 2섹.</li>
+<li><b class="d">↓ 내림</b>: 실제가 예측보다 한 섹타 아래. 예) 2섹 예측 → 실제 1섹.</li>
+<li><b>N</b>: 근거가 되는 옛날 기록이 없어서 이번엔 예측을 못 했다는 뜻이에요. 틀린 게 아니에요. 판이 쌓이면 줄어들어요.</li>
+<li><b>?</b>: 예측은 했는데 아직 다음 숫자가 안 나온 상태예요.</li>
+<li><b>끊김(–)</b>: 그 사이에 자리를 비워 기록이 끊겨서 채점하지 않은 것이에요.</li>
+</ul>
+<p>각 카드 아래 화살표 줄은 그 모드의 채점 결과를 모은 것이고, 항상 <b>왼쪽이 최신</b>이에요. 최근 40개까지 보이고, 넘으면 오래된 것부터 화면에서만 빠져요(기록은 그대로 남아요). 예) "→ ↓ ↓ ↑"이면 가장 최근이 그대로, 그 전 두 번이 내림, 그 전이 올림이에요.</p>
+
+<h3>3. 화면 구성</h3>
+<ul>
+<li><b>맨 위 줄</b>: [미국식/유럽식] [최신 숫자 · 다음 입력] [모드 고르기: 미국식은 1·2·3 / 4·5·6 / 7, 유럽식은 1·2·3 / 4·5·6] [테이블 선택].</li>
+<li><b>최신 · 다음 입력</b>: 누르면 입력 칸이 열려요. 나온 숫자를 쓰고 "넣기". 00은 0을 두 번 쓰면 돼요.</li>
+<li><b>전광판</b>: 최근 30개 숫자, 왼쪽이 최신, 5개씩 묶여 있어요. 맨 왼쪽(노란 테두리)이 방금 나온 숫자예요. 실제 테이블 전광판과 맞춰 보며 입력이 맞는지 확인하는 용도예요.</li>
+<li><b>AI 종합 줄</b>: 전광판 바로 밑 민트색 테두리 줄이에요. 종합 예측(또는 관망), 이유 한 줄, 감지된 패턴 한 줄이 나와요. 자세한 기준은 8번을 보세요.</li>
+<li><b>카드</b>: 고른 모드 묶음의 방법들이 각각 다음 예측과 근거를 보여 줘요(모드7은 한 장). 폴드를 접으면 위쪽 탭으로 하나씩 넘겨 봐요.</li>
+<li><b>기록 표</b>: 맨 위가 최신이에요. 맨 위 "다음 ?" 줄은 지금 낸 예측이고, 그 아래 줄들은 "그 숫자가 나왔을 때 직전 예측이 어땠는지"예요. 예) 15 줄의 "예측 3 → 결과 2 ↓ 내림"은 "15 바로 앞 숫자로 3섹을 예측했는데 15(2섹)가 나와서 내림"이라는 뜻이에요.</li>
+</ul>
+
+<h3>4. 예시 배열 (모든 모드를 이 15개로 설명해요)</h3>
+<p>아래 모드 설명은 전부 같은 숫자 15개로 풀어요. 같은 숫자를 놓고 모드마다 무엇을 보고 어떻게 찾는지 비교해 보세요.</p>
+<p><b>나온 순서 (1번이 가장 오래됨 → 15번이 방금 나온 숫자)</b></p>
+<div class="hcl"><span class="hb">17<i>1</i></span><span class="hb">22<i>2</i></span><span class="hr">5<i>3</i></span><span class="hr">32<i>4</i></span><span class="hr">16<i>5</i></span><span class="hg">0<i>6</i></span><span class="hr">21<i>7</i></span><span class="hb">4<i>8</i></span><span class="hb">17<i>9</i></span><span class="hb">33<i>10</i></span><span class="hb">8<i>11</i></span><span class="hb">26<i>12</i></span><span class="hr">5<i>13</i></span><span class="hb">17<i>14</i></span><span class="hr">32<i>15</i></span></div>
+<p>전광판에서는 최신이 왼쪽이라 <b>32 17 5 26 8 33 17 4 21 0 16 32 5 22 17</b> 순서로 보여요. 노란 작은 숫자는 몇 번째로 나왔는지예요.</p>
+<p>섹타로 바꾸면 1번부터: 2·2·1·3·2·1·2·1·2·3·1·3·1·2·3. 방금 숫자는 <b>32 (3섹타)</b>이고, 아래 모든 모드는 "그럼 16번째는?"을 예측해요.</p>
+<p><b>휠 순서 (미국식, 시계 방향)</b>: 0·28·9·26·30·11·7·20·32·17·5·22·34·15·3·24·36·13·1·00·27·10·25·29·12·8·19·31·18·6·21·33·16·4·23·35·14·2. 그래서 32의 양옆은 20과 17이고, 17의 양옆은 32와 5예요.</p>
+<p><b>반시계 칸수 세는 법</b> (④ 동일 이동, ⑦ 보폭에서 씀): 휠에서 반시계 방향으로 몇 칸 갔는지 세요. 미국식에서 17 → 32는 반시계로 바로 옆이라 <b>1칸</b>, 5 → 17도 <b>1칸</b>, 5 → 32는 <b>2칸</b>이에요. 같은 숫자가 또 나오면 <b>0칸</b>이에요. 시계 방향으로 한 칸 간 건 반시계로 거의 한 바퀴라 미국식 37칸, 유럽식 36칸으로 세요.</p>
+
+<h3>5. 미국식 모드 (①~⑦)</h3>
+<p>맨 위 모드 칸에서 <b>모드1·2·3</b>, <b>모드4·5·6</b>, <b>모드7</b>을 골라 봐요.</p>
+
+<h4>① 3칸 이내 모드</h4>
+<p><b>무엇을 보나</b>: 방금 숫자와 휠에서 가까운 숫자가 예전에 나왔다면, 그때 다음 결과도 비슷한 자리로 간다고 보고 같은 칸만큼 옮겨서 예측해요.</p>
+<p><b>규칙</b></p>
+<ol>
+<li>방금 숫자 기준 휠 양쪽 3칸 안의 숫자 중 <b>가장 최근에 나왔던</b> 것을 찾아요. 방금 숫자의 맞은편 기준 3칸 안도 같이 찾아요.</li>
+<li>그 숫자가 방금 숫자에서 몇 칸 떨어져 있었는지 기억해요.</li>
+<li>그 숫자 바로 다음에 나온 숫자에서 같은 칸만큼 되돌린 숫자를 예측 숫자로 보고, 그 섹타를 예측해요.</li>
+</ol>
+<p><b>예시로 찾기</b></p>
+<ol>
+<li>방금 숫자 32. 휠에서 32 양쪽 3칸 안: 11·7·20 / 17·5·22.</li>
+<li>14번째에서 거꾸로 찾아 올라가요. 바로 14번째 <b>17</b>이 32에서 1칸 옆이에요. 가장 최근이라 이걸로 정해요.</li>
+<li>그 17 다음엔 15번째 32가 나왔어요.</li>
+<li>32에서 1칸 되돌리면 <b>20</b> → 20은 2섹타 ⇒ <b>예측 2섹타</b>.</li>
+</ol>
+
+<h4>② 같은 번호 모드</h4>
+<p><b>무엇을 보나</b>: 같은 번호가 다시 나왔을 때 "지난번 그 번호 다음 섹타"와 "이번 다음 섹타"를 비교해 화살표(↑ 올림, → 그대로, ↓ 내림)를 하나씩 남기고, 그 화살표 흐름을 규칙으로 써요.</p>
+<p><b>대각수 (미국식만)</b>: 휠에서 정반대 자리의 두 숫자(1·2, 3·4, 5·6, 11·12, 17·18, 21·22, 0·00 등)를 같은 번호로 봐요. 똑같은 번호가 예전에 있으면 그게 먼저이고, 없을 때만 대각수를 써요.</p>
+<p><b>규칙</b></p>
+<ul>
+<li>화살표가 하나뿐이면 그 화살표를 그대로 써요.</li>
+<li>둘 이상이면 "올리고 내리고"처럼 번갈아 간다고 보고, 바로 앞이 아니라 <b>그 앞 화살표</b>를 다음 차례로 써요.</li>
+<li>방금 번호가 예전에 나온 적이 없으면 기준 섹타가 없어서 N이에요.</li>
+</ul>
+<p><b>예시로 찾기</b>: 먼저 화살표를 모아요.</p>
+<ul>
+<li>7번째 21은 2번째 22의 대각수예요. 22 다음 5(1섹), 21 다음 4(1섹) → <b>→ 그대로</b></li>
+<li>9번째 17은 1번째 17과 같아요. 1번째 다음 22(2섹), 9번째 다음 33(3섹) → <b>↑ 올림</b></li>
+<li>13번째 5는 3번째 5와 같아요. 3번째 다음 32(3섹), 13번째 다음 17(2섹) → <b>↓ 내림</b></li>
+<li>14번째 17은 9번째 17과 같아요. 9번째 다음 33(3섹), 14번째 다음 32(3섹) → <b>→ 그대로</b></li>
+</ul>
+<p>흐름은 ↑ ↓ →. 다음 차례는 마지막(→)의 하나 앞인 <b>↓ 내림</b>이에요.</p>
+<p>방금 32는 4번째에도 나왔고, 그때 다음은 16(2섹)이었어요. 2섹에서 한 섹타 내리면 ⇒ <b>예측 1섹타</b>.</p>
+
+<h4>③ 패턴 감지 모드</h4>
+<p><b>무엇을 보나</b>: 평소엔 조용히 있다가, 최근 10판 끝부분에 눈에 띄는 반복이 생겼을 때만 그 패턴이 이어진다고 보고 알려 줘요. 여러 개가 겹치면 가장 길게 이어진 섹타 패턴을 예측으로 써요.</p>
+<p><b>찾는 패턴</b></p><ul>
+<li><b>섹타 번갈아</b>(4판 이상): 예) 1·3·1·3 → 다음은 1섹.</li>
+<li><b>섹타 순환</b>(4판 이상): 예) 1→2→3→1 → 다음은 2섹. 거꾸로 3→2→1도 잡아요.</li>
+<li><b>섹타 연속</b>(3판 이상): 예) 2·2·2 → 다음도 2섹.</li>
+<li><b>대소</b>(4판 이상 번갈아 또는 연속): 소 = 0·00·1~18, 대 = 19~36. 예) 대·소·대·소 → 다음은 대.</li>
+<li><b>슈퍼마켓 패턴</b>(4판 이상): 순서는 상관없이 매 판 직전과 다른 섹타가 나오는 흐름이에요. 예) 3·2·1·3·2·1, 1·3·2·3·1. 이때는 "다음은 방금 섹타만 빼고 나머지 둘 중 하나"로 알려 줘요.</li>
+<li><b>커플링 패턴</b>: 새 섹타가 나오면 그 섹타가 짝으로 이어서 또 나오는 흐름이에요. 예) 2·2 → 1·1 → 3·3. 짝이 2번이든 3번이든 상관없이, 두 번 이상 이어진 묶음이 연달아 2개 이상 생기면 잡아요. 그 다음 새 섹타가 한 번 나오면 "다음도 그 섹타"로 예측해요.</li>
+<li><b>0 주변 / 센터라인 패턴</b>(미국식): 휠을 네 구역으로 봐요. 0과 00 양옆 5칸 이내는 "0 주변", 그 반대쪽인 20~15 사이(20·32·17·5·22·34·15)와 19~16 사이(19·31·18·6·21·33·16)는 "센터라인"이에요. 같은 구역에 2판 연속 떨어지면 "징후", 3판 이상이면 "패턴"으로 알려 줘요. (유럽식은 0 주변만 봐요.)</li>
+<li><b>고정 패턴</b>(유럽식): 방금 숫자와 그 전 숫자들이 휠에서 좌우 5칸 이내(한 구역 11칸 안)에 계속 떨어지면, 2판이면 "징후", 3판 이상이면 "패턴"으로 알려 줘요. 위치는 확률 밀도 휠 그림 기준 시계 방향으로 표시해요. 0이 9시 자리이고, 예를 들어 17 주변은 12시 방향이에요.</li>
+<li><b>허정환 라인</b>(유럽식): 휠에서 2부터 11까지 이어진 구간(2·25·17·34·6·27·13·36·11)에 2판 연속이면 "징후", 3판 이상이면 "패턴"으로 따로 알려 줘요.</li>
+<li><b>영역 집중</b>: 최근 3판 이상이 연속으로 휠의 한 구역(붙어 있는 5칸 안)에 떨어지면 알려 줘요. 예) 32·20·17 → "20 주변 5칸에 3판 연속".</li>
+<li><b>홀짝 / 빨강검정 5연속 이상</b>: "홀 6연속", "빨강 7연속"처럼 노란 딱지로 떠요. 0과 00이 나오면 연속이 끊긴 걸로 봐요.</li>
+</ul>
+<p><b>예시로 찾기</b>: 최근 10판(6~15번째)의 섹타는 1·2·1·2·3·1·3·1·2·3이에요.</p>
+<ul>
+<li>끝 4판 26·5·17·32 = 3→1→2→3, 한 칸씩 위로 도는 <b>순환 패턴</b> → 다음은 <b>1섹</b>.</li>
+<li>10판 내내 같은 섹타가 연달아 나온 적이 없어서 <b>슈퍼마켓 패턴</b>도 떠요 → 방금 3섹만 빼고 1·2섹.</li>
+<li>5·17·32는 휠에서 붙어 있는 다섯 칸 안이라 <b>영역 집중</b>, 20~15 구간이라 <b>센터라인 패턴</b>(3판 연속)도 떠요.</li>
+<li>가장 긴 섹타 패턴은 순환이라 ⇒ <b>예측 1섹타</b>.</li>
+</ul>
+
+<h4>④ 동일 이동 패턴 모드</h4>
+<p><b>무엇을 보나</b>: 바로 전 숫자에서 방금 숫자까지 휠에서 반시계로 몇 칸 움직였는지 봐요. 예전에 똑같은 칸수로 움직인 숫자 짝(커플)을 찾아서, 그 짝 다음에 몇 칸 갔는지를 이번에도 똑같이 적용해요.</p>
+<p><b>규칙</b></p>
+<ul>
+<li>칸수는 항상 <b>반시계 방향</b>으로 세요. 같은 숫자가 또 나오면 0칸이에요.</li>
+<li>같은 칸수 커플이 여러 번 있었으면 <b>최근부터 4개까지</b> 다 보여 줘요. 각각 "그 다음 몇 칸 갔고, 이번에 그만큼 가면 어느 숫자·섹타인지"가 나와요.</li>
+<li>4개 중 <b>2개 이상이 같은 섹타</b>를 가리키면 그 섹타를 예측하고 AI 종합 점수에도 넣어요. 결과가 서로 다르거나 1개뿐이면 가장 최근 것만 보여 주고 점수에는 넣지 않아요.</li>
+<li>같은 칸수로 움직인 기록이 없으면 N이에요.</li>
+</ul>
+<p><b>예시로 찾기</b></p>
+<ol>
+<li>14번째 17 → 15번째 32는 반시계 <b>1칸</b>.</li>
+<li>예전에 반시계 1칸 움직인 커플을 최근부터 찾아요.
+<br>· 13번째 5 → 14번째 17 (1칸). 그 다음 17 → 32도 <b>1칸</b>. 이번 32에서 반시계 1칸 ⇒ <b>20 (2섹)</b>.
+<br>· 2번째 22 → 3번째 5 (1칸). 그 다음 5 → 32는 <b>2칸</b>. 이번 32에서 반시계 2칸 ⇒ <b>7 (1섹)</b>.</li>
+<li>두 결과가 2섹·1섹으로 달라서, 가장 최근 것인 <b>2섹타</b>를 보여 주고 AI 종합 점수에는 넣지 않아요.</li>
+</ol>
+<p><b>점수에 들어가는 예</b> (유럽식): 26 → 35가 나오면 반시계 2칸이에요. 예전에 32 → 26(2칸) 다음엔 0으로 반시계 36칸(=시계로 1칸), 19 → 32(2칸) 다음엔 15로 역시 36칸 갔다고 해요. 이번 35에서 36칸 가면 둘 다 3(1섹)이라 2개가 겹쳐요 ⇒ 1섹 예측이 AI 종합 점수에도 들어가요.</p>
+
+<h4>⑤ 확률 밀도 모드</h4>
+<p><b>무엇을 보나</b>: 섹타가 아니라 <b>휠의 구역</b>을 봐요. 최근 몇 판 동안 공이 휠 어느 쪽에 많이 떨어졌는지를 휠 그림에 진하기로 칠하고, 가장 많이 몰린 다섯 칸 구역과 그 중심 숫자를 짚어 줘요.</p>
+<p><b>중심 고르는 법</b>: 나온 숫자마다 그 칸 1점, 바로 옆 칸 0.6점, 두 칸 옆 0.25점을 줘서 합친 점수가 가장 높은 칸이 중심이에요. 최근 판일수록 판마다 3%씩 점수를 더 줘요.</p>
+<ul>
+<li><b>기준 판수</b>: 제목 옆 칸에서 최근 5·15·30·50판 중 고를 수 있어요. 짧을수록 최근 흐름이 빨리 보이지만 출렁이고, 길수록 안정적이지만 옛날 판이 섞여요. 고른 값은 다음에도 그대로 남아요.</li>
+<li><b>휠 그림</b>: 실제 룰렛처럼 빨강·검정 칸이고, 0은 왼쪽, 00은 오른쪽(초록)이에요. 안쪽 노란 칸의 숫자가 그 칸에 나온 횟수이고 진할수록 많이 나왔어요. 회색 ✕ 칸은 한 번도 안 나온 칸, 흰 테두리 칸은 가장 많이 나온 칸, 노란 굵은 테두리는 가장 진한 다섯 칸 구역이에요.</li>
+<li><b>크게 보기</b>: 휠을 누르면 5·15·30·50판 휠 4개가 크게 떠요. 고른 기준은 빨간 테두리로 맨 앞에 와요. 휠 바깥의 반투명 산은 많이 나온 구역일수록 높이 솟아요(노란 층은 넓은 흐름, 빨간 층은 좁게 몰린 곳). 아무 데나 누르거나 뒤로 가기로 닫혀요.</li>
+</ul>
+<p><b>예시로 찾기</b>: 15판 중 17이 3번, 32와 5가 2번씩, 22가 1번 나왔어요. 휠에서 20·32·17·5·22가 붙어 있으니 이 다섯 칸에 8번이 몰려요 ⇒ <b>중심 17</b>. 다음 숫자가 이 다섯 칸 안에 들어오면 "구역 안"으로 채점해요.</p>
+
+<h4>⑥ 이웃 유형 모드</h4>
+<p><b>무엇을 보나</b>: 숫자마다 휠 양옆 이웃이 몇 섹타인지로 세 유형으로 나누고, 같은 유형이 지난번에 섹타를 어떻게 움직였는지를 이번에도 그대로 따라가요.</p>
+<ul>
+<li><b>●●◆ 한쪽 같음</b>: 양옆 중 한쪽만 나와 같은 섹타.</li>
+<li><b>◆●◆ 양옆 같은 섹타</b>: 양옆이 둘 다 나와 다르고, 서로는 같은 섹타.</li>
+<li><b>◆●▲ 양옆 다 다름</b>: 양옆이 서로도 다르고 나와도 다른 섹타.</li>
+</ul>
+<p><b>예시로 찾기</b></p>
+<ol>
+<li>방금 32(3섹)의 양옆은 20(2섹)과 17(2섹) → 둘 다 2섹이라 <b>◆●◆ 양옆 같은 섹타</b>.</li>
+<li>예전에 같은 유형이 가장 최근에 나온 때를 찾아요. 13번째 5(1섹)의 양옆이 17·22로 둘 다 2섹이라 같은 유형이에요.</li>
+<li>그 5 다음엔 17(2섹), 1섹 → 2섹으로 <b>한 섹타 위로</b> 갔어요.</li>
+<li>이번에도 32(3섹)에서 한 섹타 위로 ⇒ <b>예측 1섹타</b> (3 다음은 다시 1).</li>
+</ol>
+<p>다음 판 결과가 다르면 카드 위 줄에 "규칙 업데이트: 한 섹타 위로 → 같은 섹타로"처럼 바뀐 과정이 떠요.</p>
+
+<h4>⑦ 보폭 분석 모드 (미국식은 모드7, 단순 표시용)</h4>
+<p><b>무엇을 보나</b>: 연속된 판끼리 휠에서 반시계로 몇 칸씩 움직였는지(보폭)를 계속 적어 줘요. 같은 보폭이 반복되면 그 보폭으로 다음 숫자를 짚어 줘요.</p>
+<p><b>규칙</b></p>
+<ul>
+<li>보폭 기록은 최근 12개까지, 왼쪽이 최신이에요.</li>
+<li>같은 보폭이 2번 연속이면 징후, 3번 이상이면 패턴 → 다음도 그 보폭.</li>
+<li>두 보폭이 번갈아(A·B·A) 3번이면 징후, 4번 이상이면 패턴 → 다음은 그 차례 보폭.</li>
+<li>반복이 없으면 N이고 기록만 보여 줘요.</li>
+<li>지금은 AI 종합 점수에 넣지 않아요. 보는 법이 정해지면 나중에 넣을 수 있어요.</li>
+</ul>
+<p><b>예시로 찾기</b>: 보폭 기록은 1 · 1 · 31 · 22 … (17→32가 1칸, 5→17이 1칸, 26→5가 31칸). 1칸이 2번 연속이라 <b>징후</b> → 다음도 반시계 1칸 ⇒ 32에서 1칸 = <b>20 (2섹타)</b>.</p>
+
+<h3>6. 유럽식 모드 (①~⑥)</h3>
+<p>유럽식 테이블(맨 위 첫 칸에서 "유럽")은 모드 구성이 달라요. 대각수는 쓰지 않고, 3칸 이내 모드는 빠져요.</p>
+<ul>
+<li><b>모드1·2·3</b>: ① 섹터 패턴 (미국식 ③ 패턴 감지와 같음) · ② 확률 밀도 · ③ 이웃 숫자 (미국식 ⑥ 이웃 유형과 같음)</li>
+<li><b>모드4·5·6</b>: ④ 같은 숫자 (미국식 ②와 같지만 대각수 없음) · ⑤ 보폭 분석 · ⑥ 동일 이동 패턴</li>
+</ul>
+<p><b>휠 순서 (유럽식, 시계 방향)</b>: 0·32·15·19·4·21·2·25·17·34·6·27·13·36·11·30·8·23·10·5·24·16·33·1·20·14·31·9·22·18·29·7·28·12·35·3·26. 휠이 달라서 같은 예시 배열이라도 칸수와 이웃이 달라져요.</p>
+<p><b>같은 예시 배열로 보면</b></p>
+<ul>
+<li><b>① 섹터 패턴</b>: 섹타 흐름은 휠과 상관없어서 미국식과 같아요. 3→1→2→3 순환 ⇒ <b>1섹</b>.</li>
+<li><b>③ 이웃 숫자</b>: 유럽식에서 32의 양옆은 0(1섹)과 15(2섹) → <b>◆●▲ 양옆 다 다름</b>. 같은 유형이 가장 최근에 나온 건 11번째 8이고, 8(1섹) 다음 26(3섹)으로 한 섹타 아래로 갔어요 → 32(3섹)에서 한 섹타 아래 ⇒ <b>2섹</b>.</li>
+<li><b>④ 같은 숫자</b>: 대각수를 안 쓰니 22·21 짝은 빠져요. 17↑ 5↓ 17→ 흐름은 같아서 다음 차례 ↓ → 32 다음이 16(2섹)이었으니 ⇒ <b>1섹</b>.</li>
+<li><b>⑤ 보폭 분석</b>: 유럽식 보폭 기록은 7 · 11 · 17 · 17 … 17이 두 번 이어진 곳은 있지만 맨 앞(최신)이 아니라서 지금은 반복 없음 ⇒ <b>N</b>.</li>
+<li><b>⑥ 동일 이동 패턴</b>: 17 → 32가 유럽식에선 반시계 7칸. 예전에 7칸 이동이 없어서 ⇒ <b>N</b>.</li>
+</ul>
+<h3>7. 테이블과 기록 관리</h3>
+<ul>
+<li><b>테이블 선택</b>: 맨 위에서 고르면 그 테이블 기록으로 바뀌어요. 테이블마다 기록, 시간, 휠 종류가 따로 저장돼요.</li>
+<li><b>새 테이블 추가</b>: "테이블 수정"에서 이름(예: 엘리베이터 앞 흡연실 쪽)을 적고 "새 테이블 추가". 이름 바꾸기와 삭제(두 번 눌러야 삭제)도 여기 있어요.</li>
+<li><b>이니셜 데이터 입력</b>: 자리에 앉았을 때 전광판에 이미 있는 숫자를 한 번에 넣어요. 전광판에 보이는 순서 그대로(첫 숫자가 최신) 띄어 쓰면 돼요. 순서가 거꾸로 들어갔으면 "테이블 수정 → 순서 뒤집기".</li>
+<li><b>과거 시점 보기</b>: 전광판이나 기록 표에서 예전 숫자를 누르면, 그 숫자가 막 나왔던 시점으로 화면 전체가 돌아가요. 그때의 AI 종합, 세 모드 예측, 패턴이 그대로 보이고, 노란 띠에 그 다음 실제로 나온 숫자가 같이 나와요. "현재로 돌아가기"를 누르거나 새 숫자를 넣으면 지금 화면으로 돌아와요. 보기만 하는 거라 기록은 바뀌지 않아요.</li>
+<li><b>숫자 수정하기</b>: 누르면 수정 모드가 돼요. 전광판이나 기록 표에서 틀린 숫자를 눌러 고치거나 삭제한 뒤 "저장"을 눌러야 확정돼요. "뒤로"나 폰의 뒤로 가기를 누르면 고친 게 모두 취소돼요.</li>
+<li><b>자리 비움 구분선</b>: 30분 넘게 숫자를 안 넣었다가 다시 넣으면 "1시간 20분 뒤 이어서" 구분선이 들어가요. 그 사이 돌아간 판은 모르므로, 구분선을 사이에 둔 두 숫자는 서로 이어서 계산하지 않아요. 설정에서 구분선 앞 옛날 기록까지 찾을지 정할 수 있어요.</li>
+<li><b>저장</b>: 숫자를 넣을 때마다 서버에 자동 저장돼요. 화면을 닫거나 폰을 바꿔도 같은 링크를 열면 그대로예요. 저장이 안 될 때만 맨 위에 경고가 떠요. 혹시 모르니 가끔 설정에서 "백업 복사"를 해 두세요.</li>
+</ul>
+
+<h3>8. AI 종합 의견 (화면 위쪽 민트색 테두리 줄)</h3>
+<p>여러 모드와 패턴이 서로 다른 섹타를 가리킬 때, 정해진 점수 규칙으로 하나의 결론을 내 주는 줄이에요. 결론 아래에 두 줄이 붙어요. <b>이유</b> 줄은 섹타별 점수와 그 점수를 낸 신호(예: 2섹 4.4점(①·⑥))를 보여 주고, <b>패턴</b> 줄은 지금 감지된 패턴과 징후를 보여 줘요. 줄을 누르면 신호별 점수 계산이 자세히 펼쳐져요.</p>
+<h4>점수 계산 기준</h4>
+<ol>
+<li><b>기본 점수</b>: 패턴(기준 횟수를 채운 섹타 패턴: 번갈아·순환·연속·커플링)은 3점, 모드 예측은 각 2점(미국식: ① 3칸 이내 · ② 같은 번호 · ⑥ 이웃 유형 / 유럽식: ③ 이웃 숫자 · ④ 같은 숫자), 징후(같은 섹타 2연속, 번갈아 3판)는 1점이에요. 슈퍼마켓 패턴은 방금 섹타를 뺀 나머지 두 섹타에 1점씩 줘요. <b>동일 이동 패턴</b>은 과거 결과 중 2개 이상이 같은 섹타를 가리킬 때만 2점이에요. <b>보폭 분석</b>과 <b>확률 밀도</b>는 점수에 넣지 않아요.</li>
+<li><b>최근 성적 가중</b>: 신호마다 이 테이블에서 최근 10번의 결과를 보고 기본 점수에 0.5배~1.5배를 곱해요. 우연 수준(3번에 1번)으로 맞으면 1배, 그보다 잘 맞으면 올라가고 못 맞으면 내려가요. 기록이 적을 때는 1배 쪽으로 당겨서, 두세 번 맞았다고 갑자기 튀지 않아요. (계산: (맞은 횟수 + 5×우연확률) ÷ (횟수 + 5) ÷ 우연확률)</li>
+<li><b>규칙별 결과 흐름 (징후·패턴)</b>: 각 모드의 예측 결과(↑ → ↓) 자체에도 흐름이 생겨요. 이것도 잡아서 점수에 넣어요.
+<ul>
+<li><b>같은 결과 반복</b>: 한 모드의 결과가 같은 화살표로 2회 연속이면 징후, 3회 이상이면 패턴이에요. 예) ① 결과가 ↑↑↑이면 "① 예측보다 한 섹타 위로 가는 패턴" → ①이 2섹을 예측하면 3섹에 점수를 줘요.</li>
+<li><b>번갈아 반복</b>: 결과가 ↑↓↑처럼 번갈아 3회면 징후, ↑↓↑↓ 4회 이상이면 패턴이에요. 다음 차례 화살표를 예측에 적용해요.</li>
+<li><b>점수</b>: 징후는 1점, 패턴은 2점이에요. 단 3칸 이내와 같은 번호(유럽식은 같은 숫자)의 패턴(3회 이상)은 가중해서 3점을 줘요. 패턴이 모드의 원래 예측과 다른 섹타를 가리키면, 원래 예측 점수는 빼고 패턴이 가리키는 섹타에만 점수를 줘요.</li>
+<li><b>같은 번호(같은 숫자) 규칙 반복</b>: 비교 결과(올림·그대로·내림)가 2회 연속 같으면 징후(1점), 3회 이상이면 패턴(3점)으로 그 모드의 예측에 점수를 더해요.</li>
+<li><b>이웃 유형(이웃 숫자) 규칙 반복</b>: 같은 유형이 2회 연속 같은 방향으로 움직였으면 징후(1점), 3회 이상이면 패턴(2점)이에요. 또 "이 유형은 다음에 오른쪽(또는 왼쪽) 이웃 숫자의 섹타가 나온다"가 2회 연속이면 징후, 3회 이상이면 패턴으로 그 이웃의 섹타에 점수를 줘요. 예) '양옆 다 다름' 유형이 3번 연속 오른쪽 이웃 섹타로 갔으면, 이번에도 오른쪽 이웃 섹타에 2점.</li>
+</ul>
+이 흐름들은 AI 종합의 "패턴" 줄에 같이 표시돼요.</li>
+<li><b>추세 표 묶기 (쏠림 방지)</b>: 방금 나온 섹타를 그대로 가리키는 신호들은 사실 같은 얘기("또 나온다")를 하는 것이라, 몇 개가 모여도 <b>한 표</b>로만 쳐요. 그중 점수가 가장 높은 하나만 인정하고 나머지는 0점이에요. 다른 섹타를 가리키는 신호(변화 표)는 각각 점수를 받아요.</li>
+<li><b>연속 감쇠</b>: 같은 섹타 연속 패턴은 길어질수록 점수를 낮춰요. 3연속 3점, 4연속 2점, 5연속 이상 1점. 오래 이어진 흐름일수록 덜 믿는 거예요.</li>
+<li><b>합산</b>: 섹타별로 점수를 더해 1등 섹타를 종합 예측으로 해요.</li>
+<li><b>관망</b>: 1등과 2등의 점수 차가 1.5점 미만이면 예측을 내지 않고 "관망"이라고 해요. 신호가 엇갈린다는 뜻이니 쉬어 가라는 의미예요. 점수 차가 4점 이상이면 "확신 강", 그 사이는 "확신 보통"이에요.</li>
+</ol>
+<p><b>예시 1</b> (미국식): 방금 1섹이 나왔고, ① 3칸 이내가 2섹(2점×1.2배=2.4), ⑥ 이웃 유형이 2섹(2점×1.0=2.0), 연속 패턴이 1섹(3점×0.9=2.7)이면 → 2섹 4.4점, 1섹 2.7점. 차이 1.7점이라 "2섹타 · 확신 보통".</p>
+<p><b>예시 2 (쏠림 방지)</b>: 2섹이 5판 연속 나왔고, 연속 패턴·②·④·⑥이 전부 2섹을 가리켜요. 예전 방식이면 2섹에 9점 넘게 쌓였겠지만, 지금은 추세 표 한 묶음이라 가장 높은 하나(예: ⑥ 2점×1.5=3.0)만 인정해요. 연속 패턴은 5연속이라 1점으로 감쇠돼 있어요. 이때 ①이 3섹(2점×1.2=2.4)을 가리키면 차이가 0.6점이라 "관망"이 돼요.</p>
+<h4>승률 읽는 법</h4>
+<ul>
+<li>"최근 예측 10번 중 4번 성공 · 승률 40%"는 AI 종합이 실제로 예측을 낸 가장 최근 10번만 보고 계산한 거예요. 관망한 판은 세지 않아요. 예측이 10번이 안 되면 있는 만큼만 계산해요.</li>
+<li>최근 10번만 보기 때문에 지금 이 테이블에서 요즘 얼마나 맞고 있는지를 보여 줘요. 대신 한두 판에 따라 크게 오르내려요.</li>
+<li>참고로 섹타는 세 개라서 아무렇게나 골라도 대략 3번에 1번(33% 안팎)은 맞아요. 승률이 이보다 높으면 요즘 잘 맞는 구간, 낮으면 안 맞는 구간이에요.</li>
+<li><b>지난 예측</b> 줄: 바로 직전 예측이 맞았으면 "성공", 틀렸으면 "실패"라고 크게 보여 줘요.</li>
+<li>줄을 누르면 전체 누적 성적(예측 몇 번 중 몇 번 성공, 관망 몇 번)도 보여요.</li>
+<li><b>과거 이력</b>: 승률 옆의 ○✕– 줄은 최근 20판의 결과예요. 왼쪽이 최신이고, ○는 성공, ✕는 실패, –는 관망(예측 안 함)이에요. 기록 표의 줄 순서와 한 칸씩 그대로 대응해요. 아래 기록 표의 "AI 종합" 칸에는 판마다 "2섹 성공", "1섹 실패", "관망"이 남아요. 그 줄의 숫자가 나오기 직전에 AI가 낸 예측과 그 결과예요.</li>
+</ul>
+<h4>구역·대소 패턴의 점수 환산</h4>
+<p>섹타가 아니라 숫자 묶음을 가리키는 패턴(대소, 0 주변, 센터라인, 영역 집중, 고정, 허정환 라인)도 점수에 들어가요. 징후는 1점, 패턴은 2점이고, 그 묶음 안 숫자가 섹타별로 몇 개인지 비율대로 나눠 줘요.</p>
+<ul>
+<li>예) "다음은 소(0·00·1~18)" 패턴 2점: 소 20칸 중 1섹타가 14칸, 2섹타가 6칸이라 1섹에 1.4점, 2섹에 0.6점.</li>
+<li>예) 영역 집중 2점: 구역 5칸 중 2섹 숫자가 3개, 3섹이 2개면 2섹에 1.2점, 3섹에 0.8점.</li>
+<li>이 신호들의 최근 성적은 "다음 숫자가 그 묶음 안에 들어왔는지"로 채점해요.</li>
+</ul>
+<p>홀짝·빨강검정 연속은 세 섹타에 똑같이 퍼져 있어서 섹타 점수로는 차이가 안 나요. 그래서 알림만 띄우고 점수에는 넣지 않아요. ⑤ 확률 밀도도 카드에서 따로 보세요.</p>
+<p>기본 점수와 관망 기준은 근거 있는 값이 아니라 정해 둔 규칙이에요. 이 줄의 실제 쓸모는 신호가 엇갈릴 때 쉬게 해 주는 것이에요.</p>
+
+<h3>9. 쓰는 요령</h3>
+<ul>
+<li>여섯 모드는 서로 다른 "렌즈"예요. 한 모드만 보지 말고, 여러 모드가 같은 쪽을 가리킬 때와 서로 다를 때를 비교해 보세요.</li>
+<li>판 수가 적을 때(처음 20~30판)는 무작위도 패턴처럼 보이기 쉬워요. N이 많고 화살표가 몇 개 안 될 때는 결론을 미루세요.</li>
+<li>판돈 한도와 그만둘 시점을 미리 정해 두고, 이 프로그램은 그 규칙을 지키는 도구로 쓰세요.</li>
+</ul>
+  </div>
+</details>
+<div id="ov" class="ov" hidden><div class="ovw" id="ovw"></div><p>안쪽 노란 칸 숫자 = 나온 횟수(진할수록 많음) · 회색 ✕ = 한 번도 안 나옴 · 흰 테두리 = 가장 많이 나온 칸 · 노란 테두리 = 가장 진한 구역 · 왼쪽 0, 오른쪽 00 · 아무 데나 누르면 닫혀요</p></div>
+<div id="toast" hidden></div>
+</div>
+
+<script>
+{
+const WUS=['0','28','9','26','30','11','7','20','32','17','5','22','34','15','3','24','36','13','1','00','27','10','25','29','12','8','19','31','18','6','21','33','16','4','23','35','14','2'];
+const WEU=['0','32','15','19','4','21','2','25','17','34','6','27','13','36','11','30','8','23','10','5','24','16','33','1','20','14','31','9','22','18','29','7','28','12','35','3','26'];
+let WT='us',W=WUS,N=38,HALF=19,P={},TY=[];
+const RED=new Set(['1','3','5','7','9','12','14','16','18','19','21','23','25','27','30','32','34','36']);
+const sec=n=>n==='0'||n==='00'?1:(+n<=12?1:+n<=24?2:3);
+const sd=(a,b)=>{const x=(((a-b)%N)+N)%N;return x>HALF?x-N:x};
+const KEY='sector-flow-v1';
+const $=id=>document.getElementById(id);
+let S;
+
+function blank(){const id='t'+Date.now();return{tables:{[id]:{name:'테이블 1',e:[]}},cur:id,opt:{pick:'recent',cross:'1',gap:30},brk:false}}
+function load(d){
+  try{S=d&&d.tables?d:JSON.parse(localStorage.getItem(KEY)||'null')}catch(x){S=null}
+  if(!S||!S.tables||!Object.keys(S.tables).length)S=blank();
+  if(!S.tables[S.cur])S.cur=Object.keys(S.tables)[0];
+  S.opt=Object.assign({pick:'recent',cross:'1',gap:30},S.opt||{});if(!S.opt.g30){S.opt.gap=30;S.opt.g30=1}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}}
+let DB=null,live=false;const dirty=new Set(),busy=new Set(),seen=new Set();
+function st(t,c){const e=$('sync');e.textContent=t;e.className='sync '+(c||'');e.hidden=c==='ok'||t==='저장 중…'}
+function push(id){if(!DB){st('이 기기에 저장됨','ok');return}dirty.add(id);flush(id)}
+async function flush(id){
+  if(busy.has(id))return;busy.add(id);st('저장 중…');
+  try{while(dirty.has(id)){dirty.delete(id);const t=S.tables[id],ref=DB.doc('tables/'+id);
+    if(t){await ref.set({name:t.name,e:t.e,wt:t.wt||'us',u:Date.now()});seen.add(id)}else{await ref.delete();seen.delete(id)}}
+    if(!busy.size||busy.size===1)st('서버에 저장됨 · '+hm(Date.now()),'ok')}
+  catch(x){dirty.add(id);st('저장 실패 · 다음 입력 때 다시 저장해요','err')}
+  finally{busy.delete(id)}
+}
+function onSnap(snap){
+  if(snap.metadata.fromCache&&!live)return;
+  const first=!live;live=true;clearTimeout(tmo);
+  const srv={};snap.docs.forEach(d=>{const v=d.data();if(v&&Array.isArray(v.e))srv[d.id]=v});
+  if(first){const ids=Object.keys(srv);
+    for(const [id,t] of Object.entries(S.tables)){const sv=srv[id];
+      if(!sv){if(t.e.length||!ids.length)push(id);else delete S.tables[id]}
+      else if(t.e.length>sv.e.length&&sv.e.every((x,k)=>t.e[k]&&t.e[k].t===x.t&&t.e[k].n===x.n))push(id)}}
+  for(const [id,v] of Object.entries(srv)){seen.add(id);if(dirty.has(id)||busy.has(id))continue;S.tables[id]={name:String(v.name||'테이블'),wt:v.wt==='eu'?'eu':'us',e:v.e.map(x=>x.g?{n:String(x.n),t:+x.t,g:true}:{n:String(x.n),t:+x.t})}}
+  for(const id of Object.keys(S.tables))if(!srv[id]&&seen.has(id)&&!dirty.has(id)&&!busy.has(id)){delete S.tables[id];seen.delete(id)}
+  if(!Object.keys(S.tables).length){const b=blank();S.tables=b.tables;S.cur=b.cur}
+  if(!S.tables[S.cur])S.cur=Object.keys(S.tables)[0];
+  if(!busy.size)st('서버에 저장됨','ok');render();
+}
+let tmo;
+const T=()=>S.tables[S.cur];
+
+function lo(E,i){if(S.opt.cross==='1')return 0;let k=i;while(k>0&&!E[k].g)k--;return k}
+function m1(E,i){
+  const cur=E[i].n,p=P[cur],o=(p+HALF)%N;let best=null;
+  for(let j=i-1;j>=lo(E,i);j--){
+    if(E[j+1].g)continue;
+    const c=E[j].n,d1=sd(P[c],p),d2=sd(P[c],o);let d,op;
+    if(Math.abs(d1)<=3&&Math.abs(d1)<=Math.abs(d2)){d=d1;op=false}else if(Math.abs(d2)<=3){d=d2;op=true}else continue;
+    const cand={d,op,c,nx:E[j+1].n};
+    if(S.opt.pick==='recent'){best=cand;break}
+    if(!best||Math.abs(d)<Math.abs(best.d))best=cand;
+  }
+  if(!best)return null;
+  const pn=W[(P[best.nx]-best.d+N)%N];
+  const dd=best.d===0?'같은 자리':Math.abs(best.d)+'칸 옆';
+  return{s:sec(pn),pn,c:best.c,d:best.d,op:best.op,nx:best.nx,why:`${best.op?'맞은편 ':''}${dd} ${best.c}, 다음 ${best.nx} ⇒ ${pn}`};
+}
+const WD2=['그대로','올림','내림'];
+const rowk=n=>P[n]%HALF;
+const same=(a,b)=>WT==='us'&&rowk(a)===rowk(b),lab=(a,b)=>a===b?String(a):`${a}(대각 ${b})`;
+function evs(E){const out=[];
+  for(let k=1;k<E.length-1;k++){if(E[k+1].g)continue;
+    let p=-1;for(let q=k-1;q>=0;q--)if(E[q].n===E[k].n&&!E[q+1].g){p=q;break}
+    if(p<0)for(let q=k-1;q>=0;q--)if(same(E[q].n,E[k].n)&&!E[q+1].g){p=q;break}
+    if(p>=0)out.push({k,p,c:k+1,n:E[k].n,pn:E[p].n,dg:E[p].n!==E[k].n,a:E[p+1].n,b:E[k+1].n,m:(sec(E[k+1].n)-sec(E[p+1].n)+3)%3})}
+  return out}
+const nrule=(EV,ep)=>ep<0?null:{m:ep>=1?EV[ep-1].m:EV[ep].m,seq:EV.slice(Math.max(0,ep-3),ep+1).map(e=>`${e.n}${AR[e.m]}`).join(' ')};
+function m2(E,i,rule){
+  const cur=E[i].n;
+  let jj=-1;for(let j=i-1;j>=lo(E,i);j--)if(E[j].n===cur&&!E[j+1].g){jj=j;break}
+  if(jj<0)for(let j=i-1;j>=lo(E,i);j--)if(same(E[j].n,cur)&&!E[j+1].g){jj=j;break}
+  if(jj>=0){const j=jj,nx=E[j+1].n,b=sec(nx),r=rule?rule.m:0;
+    if(!rule)return null;
+    return{s:(b-1+r)%3+1,why:`전 ${E[j].n===cur?cur:E[j].n+'(대각수)'}→${nx}(${b}섹) · 화살표 흐름 ${rule.seq} → 이번 차례 ${AR[r]} ${WD2[r]}`}}
+  return null;
+}
+function setWheel(t){WT=t==='eu'?'eu':'us';W=WT==='eu'?WEU:WUS;N=W.length;HALF=Math.floor(N/2);P={};W.forEach((n,i)=>P[n]=i);
+  TY=W.map((n,i)=>{const s=sec(n),a=sec(W[(i+N-1)%N]),b=sec(W[(i+1)%N]);return (a===s)+(b===s)===1?'한쪽 같음':a===b?'양옆 같은 섹타':'양옆 다 다름'})}
+setWheel('us');
+const okNum=n=>n==='00'?WT==='us':P[n]!==undefined;
+const ty=n=>TY[P[n]];
+const AR=['→','↑','↓'];
+function m3(E,i){
+  const cur=E[i].n,t=ty(cur);
+  for(let j=i-1;j>=lo(E,i);j--){if(ty(E[j].n)===t&&!E[j+1].g){const mv=(sec(E[j+1].n)-sec(E[j].n)+3)%3;return{s:(sec(cur)-1+mv)%3+1,why:`${t} · 전 ${E[j].n}→${E[j+1].n} ${['같은 섹타','한 섹타 위','한 섹타 아래'][mv]}`}}}
+  return{none:t};
+}
+const MK=['→','↑','↓'],MC={'→':'r','↑':'u','↓':'d'};
+let VIEW=-1;
+let GRP='a';try{GRP=localStorage.getItem(KEY+'-grp')||'a'}catch(x){}
+const WW3=['같은 섹타로','한 섹타 위로','한 섹타 아래로'],shift=(s,m)=>(s-1+m)%3+1;
+const stp=(a,b)=>sd(P[b],P[a]),dtx=st=>st===0?'같은 자리(0칸)':`${Math.abs(st)}칸 ${st>0?'시계':'반시계'}방향`;
+const ccw=(a,b)=>(P[a]-P[b]+N)%N;
+/* 동일 이동 패턴: 직전→지금 반시계 칸수와 같은 이동을 한 과거 숫자 짝을 찾아, 그 다음 이동을 최근부터 4개까지 */
+function mv(E,i){if(i<1||E[i].g)return null;const a=E[i-1].n,b=E[i].n,s=ccw(a,b),L=[],l0=lo(E,i);
+  for(let j=i-1;j>=Math.max(1,l0+1)&&L.length<4;j--){if(E[j].g||!E[j+1]||E[j+1].g)continue;
+    if(ccw(E[j-1].n,E[j].n)===s){const s2=ccw(E[j].n,E[j+1].n),pn=W[(P[b]-s2+N)%N];L.push({a:E[j-1].n,b:E[j].n,nx:E[j+1].n,s2,pn,sc:sec(pn)})}}
+  if(!L.length)return{none:true,s0:s,a,b};
+  const cnt=[0,0,0,0];L.forEach(x=>cnt[x.sc]++);let vote=0;for(const x of L)if(cnt[x.sc]>=2){vote=x.sc;break}
+  return{s:vote||L[0].sc,vote,vn:vote?cnt[vote]:0,L,s0:s,a,b,why:`${a}→${b} 반시계 ${s}칸 · 과거 같은 ${s}칸 이동 ${L.length}번`}}
+/* 보폭 분석: 연속된 이동 칸수(반시계)를 기록, 같은 보폭 반복·번갈아가 보이면 그 보폭으로 */
+function strd(E,i){const l0=lo(E,i),st=[];for(let k=i;k>l0&&st.length<12;k--){if(E[k].g)break;st.push(ccw(E[k-1].n,E[k].n))}
+  let ns=null,txt='';
+  if(st.length>=2){let L=1;while(L<st.length&&st[L]===st[0])L++;
+    if(L>=2){ns=st[0];txt=`같은 보폭 ${st[0]}칸 ${L}번 연속 (${L>=3?'패턴':'징후'})`}
+    else{let La=2;while(La<st.length&&st[La]===st[La-2])La++;
+      if(La>=3){ns=st[1];txt=`보폭 ${st[1]}칸·${st[0]}칸 번갈아 ${La}번 (${La>=4?'패턴':'징후'})`}}}
+  if(ns===null)return{none:true,st};
+  const pn=W[(P[E[i].n]-ns+N)%N];return{s:sec(pn),pn,ns,st,txt,why:`${txt} → 다음도 반시계 ${ns}칸 ⇒ ${pn}(${sec(pn)}섹)`}}
+/* 휠별 모드 구성 */
+const KD={us:{a:['near','same','pat'],b:['move','dens','nb'],c:['stride']},eu:{a:['pat','dens','nb'],b:['same','stride','move']}};
+const KNM={near:'3칸 이내',same:'같은 번호',pat:'패턴 감지',move:'동일 이동 패턴',dens:'확률 밀도',nb:'이웃 유형',stride:'보폭 분석'};
+const NUMS='①②③④⑤⑥⑦';
+const knm=k=>(WT==='eu'&&{pat:'섹터 패턴',nb:'이웃 숫자',same:'같은 숫자'}[k])||KNM[k];
+function lbl(k){const g=KD[WT];let n=0;for(const q of ['a','b','c'])if(g[q]){const i=g[q].indexOf(k);if(i>=0)return NUMS[n+i];n+=g[q].length}return''}
+const full=k=>lbl(k)+' '+knm(k);
+function pk(kind,E,i,EV,ep){switch(kind){
+  case 'near':return m1(E,i);
+  case 'same':return m2(E,i,nrule(EV,ep));
+  case 'pat':return ai3(E,i);
+  case 'move':{const r=mv(E,i);return r&&!r.none?r:null}
+  case 'dens':return ai2(E,i);
+  case 'nb':{const r=m3(E,i);return r.none?null:r}
+  case 'stride':{const r=strd(E,i);return r.none?null:r}}return null}
+let DEN=null,DW=15;try{DW=+localStorage.getItem(KEY+'-dw')||15}catch(x){}
+function dens(E,i,WN=DW){const st=Math.max(lo(E,i),i-WN+1),w=E.slice(st,i+1);if(w.length<5)return null;
+  const cnt=Array(N).fill(0);w.forEach(e=>cnt[P[e.n]]++);
+  const K=[1,.6,.25],ks=Array(N).fill(0);w.forEach((e,j)=>{const r=1+0.03*j;for(let d=-2;d<=2;d++)ks[(P[e.n]+d+N)%N]+=K[Math.abs(d)]*r});
+  let b=0;for(let p=1;p<N;p++)if(ks[p]>ks[b]+1e-9)b=p;
+  const sc=cnt.map((_,p)=>[-2,-1,0,1,2].reduce((a,d)=>a+cnt[(p+d+N)%N],0));
+  return{cnt,sc,ks,b,n:w.length}}
+function ai2(E,i){const d=dens(E,i);if(!d)return null;const cn=W[d.b],zone=[-2,-1,0,1,2].map(k=>W[(d.b+k+N)%N]).join('·');
+  return{s:sec(cn),cn,why:`최근 ${d.n}판 중 ${zone} 구역에 ${d.sc[d.b]}번 (중심 ${cn} 자체 ${d.cnt[d.b]}번) · 가장 진한 중심 ${cn}`}}
+function blob(d,o,a,R0,H,wts,fill,op){const n=N,sm=d.cnt.map((_,i)=>wts.reduce((t,w,k)=>t+w*d.cnt[(i+k-(wts.length>>1)+n)%n],0)),mx=Math.max(...sm,1e-9),mn=Math.min(...sm);
+  const pt=i=>{const t=o+(i+.5)*a,r=R0+2+H*(sm[(i+n)%n]-mn)/Math.max(mx-mn,1e-9);return[r*Math.cos(t),r*Math.sin(t)]};
+  let dd='';for(let i=0;i<n;i++){const p0=pt(i),p1=pt(i+1),m=[(p0[0]+p1[0])/2,(p0[1]+p1[1])/2];dd+=(i?`Q${p0[0].toFixed(1)} ${p0[1].toFixed(1)} `:`M${m[0].toFixed(1)} ${m[1].toFixed(1)} `)+(i?`${m[0].toFixed(1)} ${m[1].toFixed(1)} `:'')}
+  const p0=pt(0),m0=[(pt(-1)[0]+p0[0])/2,(pt(-1)[1]+p0[1])/2];dd+=`Q${p0[0].toFixed(1)} ${p0[1].toFixed(1)} ${((p0[0]+pt(1)[0])/2).toFixed(1)} ${((p0[1]+pt(1)[1])/2).toFixed(1)}Z`;
+  return`<path d="${dd}" fill="${fill}" fill-opacity="${op}" stroke="${fill}" stroke-opacity="${Math.min(1,op*2.5)}" stroke-width="1"/>`}
+function hcount(d){const a=W.map((n,i)=>[n,d.cnt[i]]).filter(x=>x[1]).sort((x,y)=>y[1]-x[1]||P[x[0]]-P[y[0]]);
+  return `<div class="hcl">${a.map(([n,c])=>`<span class="${RED.has(n)?'hr':n==='0'||n==='00'?'hg':'hb'}">${n}<i>${c}번</i></span>`).join('')}</div>`}
+function heat(d,big){if(!d)return'';const a=2*Math.PI/N,o=Math.PI-a/2,mx=Math.max(...d.cnt,1);let h='',hz='';
+  if(big)h+=blob(d,o,a,101,36,[.15,.4,.75,1,.75,.4,.15],'#ffd43b',.18)+blob(d,o,a,101,36,[.3,1,.3],'#ff8787',.35)+'<circle r="100.5" fill="#121829"/>';
+  const P2=(r,t)=>`${(r*Math.cos(t)).toFixed(2)} ${(r*Math.sin(t)).toFixed(2)}`,arc=(r1,r2,a0,a1)=>`M${P2(r1,a0)} L${P2(r2,a0)} A${r2} ${r2} 0 0 1 ${P2(r2,a1)} L${P2(r1,a1)} A${r1} ${r1} 0 0 0 ${P2(r1,a0)}Z`;
+  W.forEach((n,i)=>{const a0=o+i*a,a1=a0+a,c=d.cnt[i],z=Math.abs(sd(i,d.b))<=2,tm=a0+a/2;
+    const col=n==='0'||n==='00'?'#12a058':RED.has(n)?'#d62f3c':'#0b0b0f';
+    h+=`<path d="${arc(76,100,a0,a1)}" fill="${c||n==='0'||n==='00'?col:'#3a3f4f'}" fill-opacity="${c?1:n==='0'||n==='00'?0.8:0.55}" stroke="#f3f5fb" stroke-width="0.7"/>`;
+    if(c===mx&&c>1)hz+=`<path d="${arc(76,100,a0,a1)}" fill="#fff" fill-opacity="0.18" stroke="#fff" stroke-width="2"/>`;
+    h+=`<path d="${arc(54,75,a0,a1)}" fill="${c?`rgba(255,212,59,${(0.25+0.75*c/mx).toFixed(2)})`:'#141a2e'}" stroke="#2f3a5e" stroke-width="0.5"/>`;
+    if(z)hz+=`<path d="${arc(54,100,a0,a1)}" fill="none" stroke="#ffd43b" stroke-width="${i===d.b?2.6:1.4}"/>`;
+    const tx=(88*Math.cos(tm)).toFixed(1),ty=(88*Math.sin(tm)).toFixed(1);
+    h+=`<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" transform="rotate(${(tm*180/Math.PI+90).toFixed(1)} ${tx} ${ty})" style="fill:${c?'#fff':'#8b93a8'}">${n}</text>`;
+    if(!c){const bx=(64.5*Math.cos(tm)).toFixed(1),by=(64.5*Math.sin(tm)).toFixed(1);h+=`<text x="${bx}" y="${by}" text-anchor="middle" dominant-baseline="central" style="fill:#5b6480;font-size:${big?7:6}px">✕</text>`}
+    if(c){const bx=(64.5*Math.cos(tm)).toFixed(1),by=(64.5*Math.sin(tm)).toFixed(1);h+=`<text x="${bx}" y="${by}" text-anchor="middle" dominant-baseline="central" style="fill:#121829;font-size:${big?8:7}px">${c}</text>`}});
+  h+=hz;
+  return h+(big?`<text y="-6" text-anchor="middle" style="fill:#9aa5c4;font-size:7px">중심</text><text y="10" text-anchor="middle" style="fill:#ffd43b;font-size:18px">${W[d.b]}</text>`:`<text y="-10" text-anchor="middle" style="fill:#9aa5c4;font-size:9px">중심</text><text y="14" text-anchor="middle" style="fill:#ffd43b;font-size:24px">${W[d.b]}</text>`)}
+const big=n=>n!=='0'&&n!=='00'&&+n>=19;
+function pat(E,i){const st=Math.max(lo(E,i),i-9),w=E.slice(st,i+1),S=w.map(e=>sec(e.n)),Z=w.map(e=>big(e.n)),n=w.length;
+  const tail=f=>{let L=1;while(L<n&&f(n-1-L))L++;return L};
+  let best=null;const cand=(L,min,s,why)=>{if(L>=min&&(!best||L>best.L))best={L,s,why}};
+  {let L=1;if(n>=2&&S[n-1]!==S[n-2]){L=2;while(L<n&&S[n-1-L]===S[n-1-L+2])L++}
+   if(L>=4)cand(L,4,S[n-2],`최근 ${L}판 섹타 ${S.slice(n-L).join('→')} 번갈아 → 다음은 ${S[n-2]}섹`)}
+  {if(n>=2){const d=(S[n-1]-S[n-2]+3)%3;if(d){let L=2;while(L<n&&(S[n-L]-S[n-1-L]+3)%3===d)L++;
+    cand(L,4,shift(S[n-1],d),`최근 ${L}판 섹타 ${S.slice(n-L).join('→')} 한 칸씩 ${d===1?'위로':'아래로'} 순환 → 다음은 ${shift(S[n-1],d)}섹`)}}}
+  {let L=1;while(L<n&&S[n-1-L]===S[n-1])L++;cand(L,3,S[n-1],`최근 ${L}판 ${S[n-1]}섹 연속 → 다음도 ${S[n-1]}섹`)}
+  const info=[],zs=[],around=(ci,r)=>{const o=[];for(let d=-r;d<=r;d++)o.push(W[(ci+d+N)%N]);return o};
+  {const runs=[];S.forEach(x=>{if(runs.length&&runs[runs.length-1][0]===x)runs[runs.length-1][1]++;else runs.push([x,1])});
+   let k=0;for(let r=runs.length-2;r>=1;r--){if(runs[r][1]>=2)k++;else break}
+   if(k>=2){const seq=runs.slice(runs.length-1-k).map(r=>Array(r[1]).fill(r[0]).join('·')).join(' → ');
+     if(runs[runs.length-1][1]===1){const L=runs.slice(runs.length-1-k).reduce((t,r)=>t+r[1],0);cand(L,3,S[n-1],`커플링 패턴 (${seq}) · 새로 나온 ${S[n-1]}섹이 짝으로 한 번 더 → 다음도 ${S[n-1]}섹`)}
+     else info.push(`커플링 패턴 진행 중 (${seq})`)}}
+  {let L=1;while(L<n&&S[n-1-L]!==S[n-L])L++;
+   if(L>=4&&!(best&&/번갈아|순환/.test(best.why)&&best.L>=L)){const o=[1,2,3].filter(x=>x!==S[n-1]);info.push(`슈퍼마켓 패턴 최근 ${L}판 ${S.slice(n-L).join('→')} (같은 섹타 연속 없음) → 다음은 ${S[n-1]}섹 빼고 ${o.join('·')}섹`)}}
+  {let best3=0,ctr=null;for(let L=3;L<=n;L++){const ps=w.slice(n-L).map(e=>P[e.n]);let ok=null;
+      for(const st of ps){if(ps.every(q=>((q-st+N)%N)<=4)){ok=st;break}}if(ok===null)break;best3=L;const sp=Math.max(...ps.map(q=>(q-ok+N)%N));ctr=W[(ok+Math.floor(sp/2))%N]}
+   if(best3>=3)zs.push({id:'zf',nm:`영역 집중 (${ctr} 주변 5칸)`,sh:'영역집중',w:2,nums:around(P[ctr],2)});
+   if(best3>=3)info.push(`영역 집중: 최근 ${best3}판 ${w.slice(n-best3).map(e=>e.n).join('·')}이 휠 한 구역(${ctr} 주변 5칸)에 연속`)}
+  {const zc=x=>{const q=P[x];const dz=Math.min(Math.abs(sd(q,P['0'])),WT==='us'?Math.abs(sd(q,P['00'])):99);if(dz<=5)return'0 주변';if(WT==='us'&&((q>=7&&q<=13)||(q>=26&&q<=32)))return'센터라인';return null};
+   const c0=zc(w[n-1].n);if(c0){let L=1;while(L<n&&zc(w[n-1-L].n)===c0)L++;
+     if(L>=2)zs.push({id:c0==='0 주변'?'z0':'zc',nm:`${c0} ${L>=3?'패턴':'징후'}`,sh:`${c0.replace(' ','')}${L>=3?'패턴':'징후'}`,w:L>=3?2:1,nums:W.filter(x=>zc(x)===c0)});
+     if(L>=3)info.push(`${c0} 패턴: 최근 ${L}판 연속 (${w.slice(n-L).map(e=>e.n).join('·')})`);
+     else if(L===2)info.push(`${c0} 징후: 2판 연속 (${w.slice(n-2).map(e=>e.n).join('·')})`)}}
+  if(WT==='eu'){const clk=q=>{const h=Math.round(3+(Math.PI+q*2*Math.PI/N)/(Math.PI/6))%12;return (h||12)+'시'};
+   const hj=x=>{const q=P[x];return q>=6&&q<=14};
+   if(hj(w[n-1].n)){let L=1;while(L<n&&hj(w[n-1-L].n))L++;
+     if(L>=2)zs.push({id:'zh',nm:`허정환 라인 ${L>=3?'패턴':'징후'}`,sh:`허정환라인${L>=3?'패턴':'징후'}`,w:L>=3?2:1,nums:W.filter(hj)});
+     if(L>=3)info.push(`허정환 라인 패턴 (2~11 구간): 최근 ${L}판 연속 (${w.slice(n-L).map(e=>e.n).join('·')})`);else if(L===2)info.push(`허정환 라인 징후 (2~11 구간): 2판 연속 (${w.slice(n-2).map(e=>e.n).join('·')})`)}
+   let FL=1,fs=null;for(let L=2;L<=n;L++){const ps=w.slice(n-L).map(e=>P[e.n]);let ok=null;for(const st of ps)if(ps.every(q=>((q-st+N)%N)<=10)){ok=st;break}if(ok===null)break;FL=L;fs=[ok,Math.max(...ps.map(q=>(q-ok+N)%N))]}
+   if(FL>=2){const cq=(fs[0]+Math.floor(fs[1]/2))%N,lb=`${clk(cq)} 방향(${W[cq]} 주변)`;
+     zs.push({id:'zx',nm:`고정 ${FL>=3?'패턴':'징후'} ${lb}`,sh:`고정${FL>=3?'패턴':'징후'}`,w:FL>=3?2:1,nums:around(cq,5)});
+     info.push(FL>=3?`고정 패턴: ${lb} 최근 ${FL}판 (${w.slice(n-FL).map(e=>e.n).join('·')})`:`고정 징후: ${lb} 2판 (${w.slice(n-2).map(e=>e.n).join('·')})`)}}
+  let sz=null;{let La=1;if(n>=2&&Z[n-1]!==Z[n-2]){La=2;while(La<n&&Z[n-1-La]===Z[n-1-La+2])La++}
+    let Ls=1;while(Ls<n&&Z[n-1-Ls]===Z[n-1])Ls++;
+    if(La>=4)sz=`최근 ${La}판 대소 ${Z.slice(n-La).map(z=>z?'대':'소').join('→')} 번갈아 → 다음은 ${Z[n-2]?'대(19~36)':'소(0·00·1~18)'}`;else if(Ls>=4)sz=`${Z[n-1]?'대':'소'} ${Ls}연속 → 다음도 ${Z[n-1]?'대(19~36)':'소(0·00·1~18)'}`}
+  const ex=[],seg=E.slice(lo(E,i),i+1),kinds=[['홀','짝',n=>n==='0'||n==='00'?null:(+n%2?'홀':'짝')],['빨강','검정',n=>n==='0'||n==='00'?null:(RED.has(n)?'빨강':'검정')]];
+  for(const [,,f] of kinds){const v=f(seg[seg.length-1].n);if(!v)continue;let L=1;while(L<seg.length&&f(seg[seg.length-1-L].n)===v)L++;if(L>=5)ex.push(`${v} ${L}연속`)}
+  if(sz){const tg=/다음(은|도) 대/.test(sz);zs.push({id:'zb',nm:`대소 패턴 → 다음은 ${tg?'대':'소'}`,sh:`대소(${tg?'대':'소'})`,w:2,nums:W.filter(x=>big(x)===tg)})}
+  return{w,S,Z,best,sz,ex,info,zs}}
+function ai3(E,i){const p=pat(E,i);if(!p.best)return null;return{s:p.best.s,why:p.best.why}}
+function respat(x){const n=x.length;if(n<2)return null;
+  let L=1;while(L<n&&x[n-1-L]===x[n-1])L++;
+  if(L>=2)return{m:x[n-1],lv:L>=3?'패턴':'징후',txt:`${x.slice(n-L).map(v=>AR[v]).join('')} 같은 결과 ${L}회`};
+  let La=1;if(x[n-1]!==x[n-2]){La=2;while(La<n&&x[n-1-La]===x[n-1-La+2])La++}
+  if(La>=3)return{m:x[n-2],lv:La>=4?'패턴':'징후',txt:`${x.slice(n-La).map(v=>AR[v]).join('')} 번갈아 ${La}회`};
+  return null}
+function compo(E){const EV=evs(E),hist={},out=[],SK=WT==='us'?['near','same','nb','move']:['same','nb','move'],res={};SK.forEach(k=>res[k]=[]);let ep=-1;
+  for(let i=0;i<E.length;i++){
+    while(ep+1<EV.length&&EV[ep+1].c<=i)ep++;
+    const sg=[],preds={};
+    for(const k of SK){let x=pk(k,E,i,EV,ep);if(k==='move'&&x&&!x.vote)x=null;preds[k]=x;
+      if(x)sg.push({id:'m_'+k,nm:full(k)+(k==='move'?` (${x.L.length}개 중 ${x.vn}개 같은 섹타)`:''),v:[x.s],w:2})}
+    const c=m3(E,i),b=preds.same,pt=pat(E,i);
+    if(pt.best){const y=pt.best.why,k=/커플링/.test(y)?['pc','커플링 패턴']:/번갈아/.test(y)?['pa','번갈아 패턴']:/순환/.test(y)?['py','순환 패턴']:['pr','연속 패턴'];sg.push({id:k[0],nm:k[1],v:[pt.best.s],w:k[0]==='pr'?(pt.best.L>=5?1:pt.best.L===4?2:3):3,L:pt.best.L})}
+    else{const S=pt.S,n=S.length;if(n>=2&&S[n-1]===S[n-2])sg.push({id:'wr',nm:'연속 징후',v:[S[n-1]],w:1});else if(n>=3&&S[n-1]===S[n-3])sg.push({id:'wa',nm:'번갈아 징후',v:[S[n-2]],w:1})}
+    if(pt.info.some(x=>/슈퍼마켓/.test(x))){const s0=sec(E[i].n);sg.push({id:'ps',nm:'슈퍼마켓 패턴',v:[1,2,3].filter(x=>x!==s0),w:1})}
+    for(const z of pt.zs){const set=new Set(z.nums),sh=[0,0,0,0];z.nums.forEach(x=>sh[sec(x)]+=1/z.nums.length);sg.push({id:z.id,nm:z.nm,sh:z.sh,w:z.w,zs:set,share:sh,v:[1,2,3].filter(q=>sh[q]>=0.25)})}
+    const notes=[];
+    for(const k of SK){const pr=preds[k],rp=pr&&respat(res[k]);if(!rp)continue;const adj=shift(pr.s,rp.m),pw=rp.lv==='패턴'?((k==='near'||k==='same')?3:2):1;
+      sg.push({id:'x_'+k,nm:`${lbl(k)} 결과 흐름 ${rp.txt} (${rp.lv})`,sh:`${lbl(k)}결과${rp.lv}`,v:[adj],w:pw});
+      if(rp.lv==='패턴'&&adj!==pr.s){const q=sg.findIndex(g=>g.id==='m_'+k);if(q>=0)sg.splice(q,1)}
+      notes.push(`${lbl(k)} 결과 ${rp.txt} ${rp.lv} → 다음도 ${AR[rp.m]} 예상 ⇒ ${adj}섹`)}
+    if(b&&ep>=1){let L2=1;while(ep-L2>=0&&EV[ep-L2].m===EV[ep].m)L2++;
+      if(L2>=2){sg.push({id:'r2',nm:`${full('same')} 규칙 '${WD2[EV[ep].m]}' ${L2}회 연속 (${L2>=3?'패턴':'징후'})`,sh:`${lbl('same')}규칙${L2>=3?'패턴':'징후'}`,v:[b.s],w:L2>=3?3:1});notes.push(`${lbl('same')} 규칙 '${WD2[EV[ep].m]}' ${L2}회 연속 ${L2>=3?'패턴':'징후'}`)}}
+    {const t=ty(E[i].n),oc=[],L6=lbl('nb');for(let j=i-1;j>=lo(E,i)&&oc.length<6;j--)if(ty(E[j].n)===t&&!E[j+1].g)oc.push(j);
+      if(oc.length>=2){const mvv=j=>(sec(E[j+1].n)-sec(E[j].n)+3)%3;let L3=1;while(L3<oc.length&&mvv(oc[L3])===mvv(oc[0]))L3++;
+        if(!c.none&&L3>=2){sg.push({id:'r3',nm:`${L6} '${t}' 규칙 '${WW3[mvv(oc[0])]}' ${L3}회 연속 (${L3>=3?'패턴':'징후'})`,sh:`${L6}규칙${L3>=3?'패턴':'징후'}`,v:[c.s],w:L3>=3?2:1});notes.push(`${L6} '${t}'은 ${L3}회 연속 ${WW3[mvv(oc[0])]} ${L3>=3?'패턴':'징후'}`)}
+        for(const dr of [1,-1]){const nb=x=>sec(W[(P[x]+dr+N)%N]);let Ln=0;while(Ln<oc.length&&sec(E[oc[Ln]+1].n)===nb(E[oc[Ln]].n))Ln++;
+          if(Ln>=2){const side=dr>0?'오른쪽':'왼쪽';sg.push({id:'nb'+dr,nm:`${L6} '${t}'은 ${side} 이웃 섹타를 따라감 ${Ln}회 연속 (${Ln>=3?'패턴':'징후'})`,sh:`${L6}${side}이웃${Ln>=3?'패턴':'징후'}`,v:[nb(E[i].n)],w:Ln>=3?2:1});notes.push(`${L6} '${t}'은 ${side} 이웃 섹타 따라감 ${Ln}회 ${Ln>=3?'패턴':'징후'} ⇒ ${nb(E[i].n)}섹`)}}}}
+    const sc=[0,0,0,0];
+    for(const g of sg){const h=(hist[g.id]||[]).slice(-10),p0=g.zs?g.zs.size/N:g.v.length/3,r=(h.reduce((t,x)=>t+x,0)+5*p0)/(h.length+5);g.m=Math.min(1.5,Math.max(.5,r/p0));g.h=h.reduce((t,x)=>t+x,0);g.n=h.length}
+    {const s0=sec(E[i].n),tr=sg.filter(g=>!g.zs&&g.v.length===1&&g.v[0]===s0);let top=null;tr.forEach(g=>{g.tr=true;if(!top||g.w*g.m>top.w*top.m)top=g});tr.forEach(g=>{if(g!==top)g.x=true})}
+    for(const g of sg)if(!g.x){if(g.share)for(const q of [1,2,3])sc[q]+=g.w*g.m*g.share[q];else for(const q of g.v)sc[q]+=g.w*g.m}
+    const ord=[1,2,3].sort((x,y)=>sc[y]-sc[x]),gap=sc[ord[0]]-sc[ord[1]],pick=sg.length&&gap>=1.5?ord[0]:0;
+    const nx=E[i+1],ok=nx&&!nx.g;let hit=null;
+    if(ok){const rs=sec(nx.n);for(const g of sg)(hist[g.id]=hist[g.id]||[]).push((g.zs?g.zs.has(nx.n):g.v.includes(rs))?1:0);if(pick)hit=rs===pick?1:0;for(const k of SK)if(preds[k])res[k].push((rs-preds[k].s+3)%3)}
+    out.push({sg,sc,pick,gap,hit,notes,gr:!!ok})}
+  return out}
+const p0s=q=>(q===1?(WT==='us'?14:13):12)/N;
+function aiq(E,C){const el=$('aiq');if(!E.length){el.hidden=true;return}el.hidden=false;
+  const L=C[C.length-1],G=C.filter(x=>x.pick&&x.hit!==null),st=a=>{if(!a.length)return'아직 채점 없음';const h=a.reduce((t,x)=>t+x.hit,0),n=a.length,p=a.reduce((t,x)=>t+p0s(x.pick),0)/n,sd2=Math.sqrt(p*(1-p)/n);return`${h}/${n} = ${Math.round(100*h/n)}% (우연 ${Math.round(100*p)}±${Math.round(100*sd2)}%)`};
+  const f=x=>x.toFixed(1),head=L.pick?`<b class="c${L.pick}">${L.pick}섹타</b> <span class="aq2">${L.gap>=4?'확신 강':'확신 보통'}</span>`:`<b class="na">관망</b> <span class="aq2">${L.sg.length?'신호가 엇갈려요':'신호 없음'}</span>`;
+  const sn=g=>g.sh||g.nm.replace(/ 패턴$/,'').replace(/^([①②③④⑤⑥⑦]).*/,'$1'),by=[1,2,3].filter(q=>L.sc[q]>0).sort((x,y)=>L.sc[y]-L.sc[x]).map(q=>`${q}섹 ${f(L.sc[q])}점(${L.sg.filter(g=>g.v.includes(q)&&!g.x).map(sn).join('·')}${L.sg.some(g=>g.x&&g.v[0]===q)?` · 추세 표 ${L.sg.filter(g=>g.tr).length}개는 1표로`:''})`);
+  const why=L.sg.length?`${by.join(', ')} → 1·2등 차이 ${f(L.gap)}점${L.pick?`이라 ${L.pick}섹타`:' (1.5점 미만)이라 관망'}`:'지금 예측을 낸 모드나 패턴이 없어서 관망';
+  const pt=pat(E,E.length-1),pp=[pt.best&&pt.best.why,...pt.info,pt.sz,...pt.ex,...L.notes].filter(Boolean);
+  el.innerHTML=`<summary><span class="aqt">AI 종합</span> ${head} <span class="aq3">${(()=>{const g=G.slice(-10);if(!g.length)return'승률: 아직 채점된 예측 없음';const h=g.reduce((t,x)=>t+x.hit,0);return`최근 예측 ${g.length}번 중 ${h}번 성공 · 승률 ${Math.round(100*h/g.length)}%`})()}</span><span class="aqs">${C.filter(x=>x.gr).slice(-20).reverse().map(x=>!x.pick?'<i class="na">–</i>':x.hit?'<i class="aok">○</i>':'<i class="ano">✕</i>').join('')}</span>${(()=>{const pv=C[C.length-2],ln=E[E.length-1];if(!pv||ln.g)return'';return pv.pick?`<span class="aqr"><b>지난 예측</b> ${pv.pick}섹타 → 실제 ${ln.n}(${sec(ln.n)}섹) <span class="${pv.hit?'aok':'ano'} aqb">${pv.hit?'성공':'실패'}</span></span>`:`<span class="aqr"><b>지난 예측</b> 관망 → 실제 ${ln.n}(${sec(ln.n)}섹)</span>`})()}<span class="aqr"><b>이유</b> ${esc(why)}</span><span class="aqr"><b>패턴</b> ${pp.length?esc(pp.join(' · ')):'감지된 패턴 없음'}</span></summary>
+  <div class="aqd"><div>전체 누적: 예측 ${G.length}번 중 ${G.reduce((t,x)=>t+x.hit,0)}번 성공${G.length?` (${Math.round(100*G.reduce((t,x)=>t+x.hit,0)/G.length)}%)`:''} · 관망 ${C.filter(x=>!x.pick).length}번</div>
+  ${L.sg.length?L.sg.map(g=>`<div>${esc(g.nm)} → ${g.v.join('·')}섹 : 기본 ${g.w}점 × 최근 성적 ${g.m.toFixed(2)}배${g.n?` (최근 ${g.n}번 중 ${g.h}번 맞음)`:' (기록 없음)'} = <b>${g.x?'0점 (추세 표 묶음: 더 높은 추세 표 하나만 인정)':f(g.w*g.m)+'점'}</b>${g.share?` → 구역 안 숫자 비율대로 1섹 ${f(g.w*g.m*g.share[1])} · 2섹 ${f(g.w*g.m*g.share[2])} · 3섹 ${f(g.w*g.m*g.share[3])}`:''}${g.tr&&!g.x?' (추세 표 대표)':''}${g.id==='pr'&&g.w<3?` (${g.L}연속이라 감쇠)`:''}${g.v.length>1&&!g.share?' (각 섹타에)':''}</div>`).join(''):'<div>지금 점수를 낸 신호가 없어요.</div>'}
+  <div class="note">1등과 2등 점수 차가 1.5점 미만이면 관망, 4점 이상이면 확신 강이에요. 자세한 기준은 도움말 8번을 보세요.</div></div>`}
+function rows(E){
+  const EV=evs(E),ks=KD[WT][GRP];let ep=-1;
+  return E.map((e,i)=>{
+    while(ep+1<EV.length&&EV[ep+1].c<=i)ep++;
+    const nx=E[i+1],ok=nx&&!nx.g,o={e};
+    ['a','b','c'].forEach((key,s)=>{const kind=ks[s];if(!kind)return;const x=pk(kind,E,i,EV,ep);
+      if(x){if(kind==='dens'){if(ok)x.mk=Math.abs(sd(P[nx.n],P[x.cn]))<=2?'안':'밖';else if(nx)x.mk='–'}
+        else{if(ok)x.mk=MK[(sec(nx.n)-x.s+3)%3];else if(nx)x.mk='–'}}
+      o[key]=x});
+    return o;
+  });
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chip=n=>`<span class="chip num ${n==='0'||n==='00'?'cG':RED.has(n)?'cR':'cB'}">${esc(n)}</span>`;
+const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function dur(ms){const m=Math.round(ms/60000);if(m<60)return m+'분';const h=Math.floor(m/60);return h+'시간'+(m%60?' '+m%60+'분':'')}
+const up=s=>s%3+1,dn=s=>(s+1)%3+1;
+function marks(R,k){return R.map(r=>r[k]&&r[k].mk).filter(m=>m&&m!=='–')}
+function strip(ms,n){return ms.slice(-n).reverse().map(m=>`<span class="${MC[m]}">${m}</span>`).join('')}
+
+function cell(x,k,nt,act){
+  const tg=nt?`<span class="tg">${nt}</span>`:'';
+  if(x&&x.cn!==undefined)return`<div class="m k${k}"><span class="w2">중심 <b>${x.cn}</b>${act?` → 결과 <b>${act}</b>`:''}</span><span class="w3 ${x.mk==='안'?'u':x.mk==='밖'?'d':''}">${act?(x.mk==='안'?'구역 안':x.mk==='밖'?'구역 밖':'끊김'):'?'}</span></div>`;
+  if(!x)return`<div class="m k${k}"><span class="na">N</span><span class="w">기록 없음</span>${tg}</div>`;
+  if(!act)return`<div class="m k${k}"><span class="w2">예측 <b class="c${x.s}">${x.s}</b>섹</span><span class="mk na">?</span>${tg}</div>`;
+  const W3={'↑':'올림','→':'성공','↓':'내림','–':'끊김'};
+  return`<div class="m k${k}"><span class="w2">예측 <b class="c${x.s}">${x.s}</b> → 결과 <b class="c${sec(act)}">${sec(act)}</b></span><span class="mk ${MC[x.mk]||''}">${x.mk||'?'}</span><span class="w3 ${x.mk==='→'?'aok':MC[x.mk]||''}">${W3[x.mk]||''}</span>${tg}</div>`;
+}
+const NOTX={near:'3칸 이내 기록 없음',same:'같은 번호 기록 없음',pat:'지금은 눈에 띄는 섹타 패턴 없음',move:'같은 칸수로 움직인 과거 기록이 없어요',dens:'5판 이상 쌓이면 시작해요',nb:'같은 유형 기록 없음',stride:'보폭 반복이 아직 없어요'};
+function card(k,kind,x,ms){
+  const n=String(k);
+  $('p'+n).textContent=x?x.s:'N';$('p'+n).className='num'+(x?' c'+x.s:' na');
+  $('p'+n+'s').textContent=x?'섹타':'';
+  $('w'+n).textContent=x?x.why:(T().e.length?NOTX[kind]:'숫자를 넣으면 시작해요');
+  $('mp'+n).innerHTML=x?`<i class="u">↑ ${up(x.s)}</i><i class="r">→ ${x.s}</i><i class="d">↓ ${dn(x.s)}</i>`:'';
+  $('st'+n).innerHTML=strip(ms,40)||'<span class="na" style="font-size:14px">흐름이 여기 쌓여요</span>';
+  const c={'↑':0,'→':0,'↓':0};ms.forEach(m=>c[m]++);
+  $('ct'+n).textContent=ms.length?`↑${c['↑']}  →${c['→']}  ↓${c['↓']}  (왼쪽이 최신)`:'';
+}
+function slot(s,kind,E,R,last){
+  const k=s+1,key=['a','b','c'][s],x=last&&last[key],u=$('u'+k),w=$('w'+k),pr=R[R.length-2];
+  $('c'+k).hidden=false;$('c'+k).querySelector('h2').textContent=full(kind)+' 모드';
+  card(k,kind,x,kind==='dens'?[]:marks(R,key));
+  u.hidden=true;$('st'+k).hidden=false;$('ct'+k).hidden=false;
+  if(k===2){const show=kind==='dens';$('dwsel').hidden=!show;if(!show){$('hw2').setAttribute('hidden','');$('hc2').innerHTML='';DEN=null}}
+  if(k===3)document.querySelector('.nbx').hidden=kind!=='nb';
+  const lastMsg=(p)=>{if(pr&&p&&last&&!last.e.g){u.textContent=`지난 예측: ${pr.e.n} → ${p.s}섹 예측, 실제 ${last.e.n}(${sec(last.e.n)}섹) ${p.mk} ${{'↑':'한 섹타 위로 감','→':'맞음','↓':'한 섹타 아래로 감'}[p.mk]||''}`;u.hidden=false}};
+  if(!last)return;
+  const cur=last.e.n;
+  if(kind==='near'){lastMsg(pr&&pr[key]);
+    if(x){const opn=W[(P[cur]+HALF)%N],kk=Math.abs(x.d);
+      w.textContent=`${cur}(${sec(cur)}섹) · 휠에서 ${x.op?`맞은편 ${opn} 기준 `:''}${kk?kk+'칸 옆':'같은 자리'}의 ${x.c}가 가장 최근에 나왔음. 그 ${x.c} 다음엔 ${x.nx}(${sec(x.nx)}섹)가 나왔으니, ${kk?`${x.nx}에서 ${kk}칸 되돌린 ${x.pn}`:`그대로 ${x.pn}`} ⇒ ${x.s}섹타`}}
+  else if(kind==='same'){const EV=evs(E),le=EV[EV.length-1],US=WT==='us',nm=US?'같은 번호':'같은 숫자';
+    if(le&&le.c===E.length-1){u.textContent=`${le.dg?`대각수 ${le.pn}·${le.n}`:`${nm} ${le.n}`}: 지난번엔 다음이 ${le.a}(${sec(le.a)}섹), 이번엔 ${le.b}(${sec(le.b)}섹) → ${AR[le.m]} ${WD2[le.m]}. 화살표 흐름: ${EV.slice(-4).map(e=>e.n+AR[e.m]).join(' ')} → 다음 차례는 ${WD2[nrule(EV,EV.length-1).m]}`;u.hidden=false}
+    w.textContent=x?`${cur} · 전에 나온 ${US?'번호(대각수 포함)':'숫자'}. ${x.why.replace(' · ',', ')} ⇒ ${x.s}섹타`:(EV.length?`${cur} · 이 ${US?'번호(대각수 포함)':'숫자'}가 전에 나온 적이 없어서 예측 없음 · 다음 화살표 차례는 ${WD2[nrule(EV,EV.length-1).m]}`:`${nm}가 두 번 나온 기록이 아직 없어서 예측 없음 (N)`);
+    const dgs=EV.filter(e=>e.dg).slice(-3),EVs=EV.filter(e=>!e.dg||dgs.includes(e));
+    $('st'+k).innerHTML=EVs.length?'<div class="evs">'+EVs.slice().reverse().slice(0,40).map(e=>`<span><b>${e.dg?e.pn+'·'+e.n:e.n}</b> <i class="${MC[AR[e.m]]}">${AR[e.m]}</i></span>`).join('')+'</div>':`<span class="na" style="font-size:14px">${nm}가 두 번 이상 나오면 여기 쌓여요</span>`;
+    $('ct'+k).textContent=EV.length?`${nm} 결과 (왼쪽이 최신${US?', 대각수는 최근 3개만':''}) · 올림${EVs.filter(e=>e.m===1).length} 그대로${EVs.filter(e=>e.m===0).length} 내림${EVs.filter(e=>e.m===2).length}`:''}
+  else if(kind==='pat'){const pt=pat(E,E.length-1);
+    $('st'+k).innerHTML=(pt.ex.length?`<div class="pex">${pt.ex.map(z=>`<span>${z}</span>`).join('')}</div>`:'')+`<div class="pdots"><span class="pl">섹타</span>${pt.w.slice().reverse().map(e=>`<b class="pd b${sec(e.n)}">${sec(e.n)}</b>`).join('')}</div><div class="pdots"><span class="pl">대소</span>${pt.w.slice().reverse().map(e=>`<b class="pd ${big(e.n)?'pb':'ps'}">${big(e.n)?'대':'소'}</b>`).join('')}</div><div class="pnote">왼쪽이 최신</div>`;
+    $('ct'+k).textContent='';w.textContent=(pt.best?pt.best.why:'지금은 눈에 띄는 섹타 패턴 없음')+(pt.info.length?' · '+pt.info.join(' · '):'')+(pt.sz?' · '+pt.sz:'')}
+  else if(kind==='dens'){const hw=$('hw2'),d=dens(E,E.length-1);hw.toggleAttribute('hidden',!d);$('hc2').innerHTML=d?hcount(d):'';$('dwsel').value=String(DW);
+    if(x){$('p2').textContent=x.cn;$('p2').className='num';$('p2s').textContent='구역 중심'}hw.innerHTML=d?heat(d):'';DEN=d;$('st2').hidden=true;$('ct2').hidden=true}
+  else if(kind==='nb'){const i0=P[cur],ln=W[(i0+N-1)%N],rn=W[(i0+1)%N],t=ty(cur);
+    const lo3=lo(E,E.length-1),TN=[['한쪽 같음','●●◆'],['양옆 같은 섹타','◆●◆'],['양옆 다 다름','◆●▲']],lastMv={};
+    for(let j=lo3;j<E.length-1;j++)if(!E[j+1].g)lastMv[ty(E[j].n)]={a:E[j].n,b:E[j+1].n,m:AR[(sec(E[j+1].n)-sec(E[j].n)+3)%3]};
+    const WD={'↑':'올려라','→':'그대로 가라','↓':'내려라'};
+    $('st'+k).innerHTML='<div class="tys">'+TN.map(([nm,gl])=>{const y=lastMv[nm];return `<div class="${nm===t?'on':''}"><b>${gl}</b> ${nm} : ${y?`${y.a}→${y.b} <span class="${MC[y.m]}">${y.m}</span> ${WD[y.m]}`:'기록 없음'}</div>`}).join('')+'</div>';
+    $('ct'+k).textContent='';const y=lastMv[t];
+    {const WW=['같은 섹타로','한 섹타 위로','한 섹타 아래로'],pp=pr&&pr[key];
+     if(pp&&!last.e.g){const pv=E[E.length-2].n,tp=ty(pv),om=(pp.s-sec(pv)+3)%3,nm=(sec(cur)-sec(pv)+3)%3;
+       u.textContent=om===nm?`지난 예측 맞음: ${pv}(${tp}) → ${pp.s}섹 예측, 실제 ${cur}(${sec(cur)}섹). ‘${tp}’ 규칙은 그대로 ‘${WW[nm]}’`
+         :`지난 예측 틀림: ${pv}(${tp}) → ${pp.s}섹 예측, 실제 ${cur}(${sec(cur)}섹). ‘${tp}’ 규칙 업데이트: ‘${WW[om]}’ → ‘${WW[nm]}’`;u.hidden=false}}
+    $('nb3').innerHTML=[ln,cur,rn].map((n,q)=>`<span class="b${sec(n)}${q===1?' me':''}">${n}</span>`).join('');
+    $('nbl3').textContent=`${TN.find(z=>z[0]===t)[1]} ${t}`;
+    w.textContent=y&&x?`${cur} · ${t}. 지난번 이 유형은 ${y.a}(${sec(y.a)}섹)→${y.b}(${sec(y.b)}섹)로 ${{'↑':'한 섹타 위로','→':'자기와 같은 섹타로','↓':'한 섹타 아래로'}[y.m]} 갔으니, 이번에도 ${cur}(${sec(cur)}섹)에서 ${{'↑':'한 섹타 위로','→':'같은 섹타로','↓':'한 섹타 아래로'}[y.m]} ⇒ ${x.s}섹타`:`${cur} · ${t}. 이 유형 기록이 아직 없어요`}
+  else if(kind==='move'){const r=mv(E,E.length-1);
+    if(r&&!r.none){u.innerHTML=`<b>${r.a}→${r.b} 반시계 ${r.s0}칸</b> · 과거 같은 ${r.s0}칸 이동 (최근부터 ${r.L.length}개)<br>`+r.L.map((q,j)=>`${j+1}) ${q.a}→${q.b} 다음 ${q.nx} (반시계 ${q.s2}칸) → 이번 ${r.b}에서 ${q.s2}칸 ⇒ <b>${q.pn}</b> <b class="c${q.sc}">${q.sc}섹</b>`).join('<br>');u.hidden=false;
+      w.textContent=r.vote?`${r.L.length}개 중 ${r.vn}개가 ${r.vote}섹타 → 같은 결과가 겹쳐서 ${r.vote}섹타 (AI 종합 점수에도 반영)`:r.L.length>1?`결과가 서로 달라서 가장 최근 것(${r.L[0].pn}, ${r.L[0].sc}섹)만 보여 줘요 · AI 종합 점수에는 안 넣음`:`과거 같은 이동이 1번뿐이라 그 결과(${r.L[0].pn}, ${r.L[0].sc}섹)를 보여 줘요 · 2개 이상 겹쳐야 AI 종합 점수에 들어가요`}
+    else if(r)w.textContent=`${r.a}→${r.b} 반시계 ${r.s0}칸 · 과거에 같은 ${r.s0}칸 이동이 없어요 (N)`}
+  else if(kind==='stride'){const r=strd(E,E.length-1);
+    u.innerHTML=r.st.length?`<b>보폭 기록</b> (반시계 칸수, 왼쪽이 최신): ${r.st.map((v,j)=>j?v:`<b>${v}</b>`).join(' · ')}`:'보폭 기록: 두 판 이상 이어지면 쌓여요';u.hidden=false;
+    if(!x)w.textContent=r.st.length>=2?`같은 보폭 연속이나 번갈아 반복이 아직 없어요 (N) · 기록만 보여 줘요`:'숫자가 두 개 이상 이어지면 보폭이 나와요'}
+}
+function wheel(cur){
+  const a=2*Math.PI/N,o=-Math.PI/2-a/2;let h='';
+  W.forEach((n,i)=>{const a0=o+i*a,a1=a0+a,r=100,ri=58,P2=(r,t)=>`${(r*Math.cos(t)).toFixed(2)} ${(r*Math.sin(t)).toFixed(2)}`;
+    const on=n===cur,c=['','var(--s1)','var(--s2)','var(--s3)'][sec(n)];
+    h+=`<path d="M${P2(ri,a0)} L${P2(r,a0)} A${r} ${r} 0 0 1 ${P2(r,a1)} L${P2(ri,a1)} A${ri} ${ri} 0 0 0 ${P2(ri,a0)}Z" fill="${c}" stroke="${on?'#fff':'#121829'}" stroke-width="${on?3:0.8}"/>`;
+    const tm=a0+a/2,tx=(80*Math.cos(tm)).toFixed(1),ty=(80*Math.sin(tm)).toFixed(1);
+    h+=`<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" transform="rotate(${(tm*180/Math.PI+90).toFixed(1)} ${tx} ${ty})">${n}</text>`;});
+  h+=`<circle r="54" fill="var(--blk)"/><text y="-8" text-anchor="middle" style="fill:#9aa5c4;font-size:10px">최근</text><text y="14" text-anchor="middle" style="fill:#fff;font-size:26px">${cur??'–'}</text>`;
+  $('wheel').innerHTML=h;
+}
+function render(){
+  if((T().wt||'us')!==WT)setWheel(T().wt||'us');$('wtog').value=WT;
+  if(!KD[WT][GRP])GRP='a';const ks=KD[WT][GRP];
+  {const o=Object.keys(KD[WT]).map(g=>`<option value="${g}">${g==='a'?'모드1·2·3':g==='b'?'모드4·5·6':'모드7'}</option>`).join('');if($('mtog').dataset.o!==o){$('mtog').innerHTML=o;$('mtog').dataset.o=o}$('mtog').value=GRP}
+  const EF=T().e;if(VIEW>=EF.length-1||EDIT)VIEW=-1;
+  const E=VIEW>=0?EF.slice(0,VIEW+1):EF,R=rows(E);
+  {const vb=$('vb');vb.hidden=VIEW<0;if(VIEW>=0){const cu=EF[VIEW],nx=EF[VIEW+1];
+    $('vbt').textContent=`과거 보기 · ${VIEW+1}번째 숫자 ${cu.n} (${hm(cu.t)}) 가 나온 직후의 분석이에요. 그 다음 실제로 나온 숫자: ${nx.n} (${sec(nx.n)}섹타)`}}
+  document.body.classList.toggle('past',VIEW>=0);
+  document.body.classList.toggle('one',ks.length===1);
+  const last=R[R.length-1];
+  for(let s=0;s<3;s++){if(ks[s])slot(s,ks[s],E,R,last);else $('c'+(s+1)).hidden=true}
+  const NM=ks.map(full);
+  document.querySelectorAll('#tabs button').forEach((b,q)=>{b.textContent=NM[q]||'';b.hidden=!NM[q]});
+  $('aib').hidden=true;
+  const CQ=compo(E),aic=(c,act)=>!c?`<div class="ac na">–</div>`:!c.pick?`<div class="ac na">관망</div>`:`<div class="ac"><b class="c${c.pick}">${c.pick}섹</b> ${act===undefined?'<span class="na">?</span>':c.hit===1?'<span class="aok">성공</span>':c.hit===0?'<span class="ano">실패</span>':'<span class="na">끊김</span>'}</div>`;
+  const tagOf=(s,n)=>ks[s]==='nb'?ty(n):'',cl=(x,s,n,act)=>ks[s]?cell(x,s+1,tagOf(s,n),act):`<div class="m k${s+1}"></div>`;
+  let h=`<div class="row hd"><span>시간</span><span>숫자</span><span>AI 종합</span>${[0,1,2].map(s=>`<span class="k${s+1}">${NM[s]||''}</span>`).join('')}</div>`;
+  if(!E.length)h+=`<div class="empty">맨 위 "입력" 버튼을 눌러 나온 숫자를 적어 넣으세요.<br>자리에 앉았을 때 전광판 숫자는 아래 "이니셜 데이터 입력"으로 한 번에 넣으면 돼요.</div>`;
+  if(last)h+=`<div class="row nx"><span class="t">다음</span><span class="chip num nq">?</span>${aic(CQ[CQ.length-1])}${cl(last.a,0,last.e.n)}${cl(last.b,1,last.e.n)}${cl(last.c,2,last.e.n)}</div>`;
+  const bits=[];
+  R.forEach((r,i)=>{
+    const pv=i>0&&!r.e.g?R[i-1]:null;
+    let row=pv?`<div class="row"><span class="t num">${hm(r.e.t)}</span><span class="ed" data-i="${i}">${chip(r.e.n)}</span>${aic(CQ[i-1],r.e.n)}${cl(pv.a,0,E[i-1].n,r.e.n)}${cl(pv.b,1,E[i-1].n,r.e.n)}${cl(pv.c,2,E[i-1].n,r.e.n)}</div>`
+      :`<div class="row"><span class="t num">${hm(r.e.t)}</span><span class="ed" data-i="${i}">${chip(r.e.n)}</span><div class="ac na">–</div><div class="m k1 na">첫 숫자</div><div class="m k2 na">${ks[1]?'첫 숫자':''}</div><div class="m k3 na">${ks[2]?'첫 숫자':''}</div></div>`;
+    if(r.e.g&&i>0)row+=`<div class="gap">▲ ${r.e.t-E[i-1].t>=60000?dur(r.e.t-E[i-1].t)+' 뒤 이어서':'새 구간'} · ${hm(r.e.t)}</div>`;
+    bits.push(row);
+  });
+  h+=bits.reverse().join('');
+  const rv=E.slice().reverse().slice(0,30);$('bcnt').textContent=E.length?E.length+'판':'';
+  $('bd').innerHTML=rv.length?Array.from({length:Math.ceil(rv.length/5)},(_,g)=>`<div class="grp">${rv.slice(g*5,g*5+5).map((e,q)=>`<span class="ed" data-i="${E.length-1-(g*5+q)}">${chip(e.n)}</span>`).join('')}</div>`).join(''):'<span style="color:#b9c2cb;font-size:14px">아직 숫자가 없어요</span>';
+  aiq(E,CQ);
+  wheel(E.length?E[E.length-1].n:null);
+  $('pline').hidden=true;$('pline').innerHTML='';$('lastn').textContent=E.length?E[E.length-1].n:'–';
+  const H=$('hist');H.innerHTML=h;H.scrollTop=0;
+  $('tsel').innerHTML=Object.entries(S.tables).map(([id,t])=>`<option value="${esc(id)}"${id===S.cur?' selected':''}>${esc(t.name)}</option>`).join('');
+  $('tlist').innerHTML=Object.entries(S.tables).map(([id,t])=>{
+    const R2=rows(t.e),l=t.e[t.e.length-1];
+    return`<button class="ti${id===S.cur?' on':''}" data-id="${esc(id)}"><span>${esc(t.name)}</span><span class="s">${l?'마지막 '+hm(l.t):'기록 없음'} · ${t.e.length}판</span>${['a','b','c'].map((q,s)=>ks[s]&&ks[s]!=='dens'?`<span class="st num">${lbl(ks[s])} ${strip(marks(R2,q),10)||'-'}</span>`:'').join('')}</button>`}).join('');
+  $('brk').textContent=S.brk?'다음 숫자부터 새 구간':'자리 비움 표시';
+  S.opt.pick='recent';$('ocross').value=S.opt.cross;$('ogap').value=S.opt.gap;
+  save();
+}
+function add(list){
+  VIEW=-1;const E=T().e,now=Date.now();
+  list.forEach((n,k)=>{
+    const l=E[E.length-1];
+    const g=!!l&&k===0&&(S.brk||now-l.t>S.opt.gap*60000);
+    E.push(g?{n,t:now,g:true}:{n,t:now});
+  });
+  S.brk=false;render();push(S.cur);
+}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1800)}
+
+let QM='add',FI=-1,EDIT=false;
+let SNAP=null;
+const setEdit=v=>{EDIT=v;document.body.classList.toggle('edit',v);$('ebn').hidden=!v;$('fix').hidden=v;$('esave').hidden=!v;$('eback').hidden=!v;if(!v)$('qf').hidden=true;
+  if(v){SNAP=JSON.stringify(T().e);try{if(location.hash!=='#edit')location.hash='edit'}catch(x){}}
+  else{try{if(location.hash==='#edit')history.back()}catch(x){}}};
+const endEdit=save=>{if(!EDIT)return;if(save){push(S.cur);toast('저장했어요')}else if(SNAP){T().e=JSON.parse(SNAP);render();toast('수정 취소, 원래대로 돌아왔어요')}SNAP=null;setEdit(false)};
+window.addEventListener('hashchange',()=>{if(EDIT&&location.hash!=='#edit'){EDIT_BACK=true;endEdit(false)}});
+let EDIT_BACK=false;
+const openQ=(m,i)=>{QM=m;const f=$('qf'),E=T().e;FI=i??E.length-1;$('qdel').hidden=m!=='fix';$('qin').placeholder=m==='fix'?(E[FI]?(E.length-FI)+'번째 전 '+E[FI].n+' → 고칠 숫자':'고칠 숫자 없음'):'다음 숫자';f.querySelector('.qadd').textContent=m==='fix'?'수정':'넣기';f.hidden=false;$('qin').value='';$('qin').focus();window.scrollTo(0,0)};
+$('lastb').onclick=()=>{if(!$('qf').hidden&&QM==='add'){$('qf').hidden=true;return}openQ('add')};
+$('wtog').onchange=e=>{T().wt=e.target.value;render();push(S.cur);toast(e.target.value==='eu'?'이 테이블은 유럽식 휠(0 하나)로 계산해요':'이 테이블은 미국식 휠(0·00)로 계산해요')};
+$('mtog').onchange=e=>{GRP=e.target.value;try{localStorage.setItem(KEY+'-grp',GRP)}catch(x){}render()};
+$('dwsel').onchange=e=>{DW=+e.target.value;try{localStorage.setItem(KEY+'-dw',DW)}catch(x){}render()};
+$('hw2').addEventListener('click',()=>{if(!DEN)return;const E=T().e,i=E.length-1;
+  $('ovw').innerHTML=[5,15,30,50].map(N=>[N,`최근 ${N}판${N===DW?' (기준)':''}`]).sort((a,b)=>(b[0]===DW)-(a[0]===DW)).map(([N,t])=>{const d=dens(E,i,N)||(E.length?dens(E,i,Math.max(N,5)):null);return `<div class="ovc${N===DW?' base':''}"><div class="ovt">${t}${d?` · 실제 ${d.n}판 · 중심 ${W[d.b]}`:''}</div>${d?`<svg viewBox="-140 -140 280 280">${heat(d,true)}</svg>${hcount(d)}`:'<p>5판 이상 쌓이면 보여요</p>'}</div>`}).join('');
+  $('ov').hidden=false;try{if(location.hash!=='#zoom')location.hash='zoom'}catch(x){}});
+$('ov').onclick=()=>{$('ov').hidden=true;try{if(location.hash==='#zoom')history.back()}catch(x){}};
+window.addEventListener('hashchange',()=>{if(location.hash!=='#zoom')$('ov').hidden=true});
+
+$('fix').onclick=()=>{if(!T().e.length){toast('고칠 숫자가 없어요');return}setEdit(true)};
+$('esave').onclick=()=>endEdit(true);$('eback').onclick=()=>endEdit(false);
+const pick=e=>{const c=e.target.closest('.ed');if(!c)return;if(EDIT){openQ('fix',+c.dataset.i);return}
+  const i=+c.dataset.i;VIEW=i>=T().e.length-1?-1:i;render();window.scrollTo(0,0)};
+$('vbx').onclick=()=>{VIEW=-1;render()};
+$('bd').addEventListener('click',pick);$('hist').addEventListener('click',pick);
+$('qdel').onclick=()=>{const E=T().e;if(!E[FI])return;const o=E[FI].n;if(E[FI].g&&E[FI+1])E[FI+1].g=true;E.splice(FI,1);render();if(!EDIT)push(S.cur);$('qf').hidden=true;toast(o+' 삭제 (저장을 눌러야 확정)')};
+$('qx').onclick=()=>{$('qf').hidden=true};
+$('qf').onsubmit=e=>{e.preventDefault();const v=$('qin').value.trim();const n=v==='00'?'00':(/^\d{1,2}$/.test(v)&&+v<=36?String(+v):null),n2=n&&okNum(n)?n:null;
+  if(!n||!okNum(n)){toast(WT==='eu'?'유럽식은 0, 1~36만 넣을 수 있어요':'0, 00, 1~36만 넣을 수 있어요');return}
+  if(QM==='fix'){const E=T().e,l=E[FI];if(!l)return;const o=l.n;l.n=n;render();if(!EDIT)push(S.cur);toast(o+' → '+n+' (저장을 눌러야 확정)')}else{add([n]);toast(n+' 넣었어요')}
+  $('qin').value='';$('qf').hidden=true};
+$('fin').onsubmit=e=>{e.preventDefault();const v=$('nin').value.trim();
+  const n=v==='00'?'00':(/^\d{1,2}$/.test(v)&&+v<=36?String(+v):null),n2=n&&okNum(n)?n:null;
+  if(!n||!okNum(n)){toast(WT==='eu'?'유럽식은 0, 1~36만 넣을 수 있어요':'0, 00, 1~36만 넣을 수 있어요');return}
+  add([n]);$('nin').value='';$('nin').focus()};
+let V='1';try{V=localStorage.getItem(KEY+'-v')||'1'}catch(x){}
+const setV=v=>{V=v;document.body.dataset.v=v;for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.v===v);try{localStorage.setItem(KEY+'-v',v)}catch(x){}};
+setV(V);$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setV(b.dataset.v)};
+$('undo').onclick=()=>{const E=T().e;if(!E.length)return;const x=E.pop();render();push(S.cur);toast(x.n+' 지웠어요')};
+$('brk').onclick=()=>{S.brk=!S.brk;render();if(S.brk)toast('다음 숫자 앞에 구분선이 들어가요')};
+$('bgo').onclick=()=>{
+  const raw=($('bulk').value.match(/\d+/g)||[]);
+  const ok=raw.map(x=>x==='00'?'00':(+x>=0&&+x<=36&&/^\d{1,2}$/.test(x)?String(+x):null));
+  if(!ok.length||ok.includes(null)||ok.some(x=>!okNum(x))){toast('0, 00, 1~36만 넣을 수 있어요');return}
+  add($('border').value==='new'?ok.reverse():ok);$('bulk').value='';$('dbulk').open=false;toast(ok.length+'개 넣었어요');
+};
+$('tsel').onchange=e=>{VIEW=-1;S.cur=e.target.value;S.brk=false;render()};
+$('tlist').onclick=e=>{const b=e.target.closest('.ti');if(b){VIEW=-1;S.cur=b.dataset.id;S.brk=false;render();window.scrollTo(0,0)}};
+$('tnew').onclick=()=>{const id='t'+Date.now();S.tables[id]={name:$('tname').value.trim()||'테이블 '+(Object.keys(S.tables).length+1),e:[]};S.cur=id;$('tname').value='';render();push(id);toast('새 테이블을 만들었어요')};
+$('tren').onclick=()=>{const v=$('tname').value.trim();if(!v){toast('위 칸에 새 이름을 먼저 적으세요');return}T().name=v;$('tname').value='';render();push(S.cur)};
+const _fs=()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>toast('이 화면에서는 전체 화면이 막혀 있어요'))}}catch(x){toast('이 화면에서는 전체 화면이 막혀 있어요')}};
+$('trev').onclick=()=>{const E=T().e;if(E.length<2)return;const ns=E.map(x=>x.n).reverse();E.forEach((x,k)=>x.n=ns[k]);render();push(S.cur);toast('순서를 뒤집었어요. 전광판 맨 왼쪽이 최신인지 확인하세요')};
+let delArm=0;
+$('tdel').onclick=()=>{
+  if(Date.now()-delArm>3000){delArm=Date.now();$('tdel').textContent='한 번 더 누르면 삭제';setTimeout(()=>$('tdel').textContent='지금 테이블 삭제',3000);return}
+  const gone=S.cur;delete S.tables[S.cur];push(gone);if(!Object.keys(S.tables).length){const b=blank();S.tables=b.tables;S.cur=b.cur;push(b.cur)}else S.cur=Object.keys(S.tables)[0];
+  delArm=0;$('tdel').textContent='지금 테이블 삭제';render();toast('삭제했어요');
+};
+$('ocross').onchange=e=>{S.opt.cross=e.target.value;render()};
+$('ogap').onchange=e=>{S.opt.gap=Math.max(1,+e.target.value||10);render()};
+$('bk').onclick=()=>{const txt=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('백업을 복사했어요. 메모장 등에 붙여 두세요')).catch(()=>{$('bktxt').hidden=false;$('bktxt').value=txt;toast('아래 글을 길게 눌러 복사하세요')})};
+$('rs').onclick=()=>{const t=$('bktxt');if(t.hidden||!t.value.trim()){t.hidden=false;t.value='';t.focus();toast('백업을 붙여 넣고 한 번 더 누르세요');return}
+  try{const d=JSON.parse(t.value);if(!d.tables)throw 0;load(d);t.value='';t.hidden=true;render();Object.keys(S.tables).forEach(push);toast('복원했어요')}catch(x){toast('백업 내용이 올바르지 않아요')}};
+
+window.claude?.hot?.snapshot?.(()=>S);
+const start=d=>{load(d&&d.tables?d:null);render();
+  if(window.claude?.use)tmo=setTimeout(()=>st('서버 연결 대기 중 · 이 폰에는 저장되고 있어요','err'),10000);
+  window.claude?.use?.('db').then(db=>{if(!db){clearTimeout(tmo);st('이 폰에만 저장 중 (서버 연결 안 됨)','err');return}
+    DB=db;DB.collection('tables').onSnapshot(onSnap,()=>{clearTimeout(tmo);st('서버 연결이 끊겼어요 · 이 폰에는 저장 중','err')})}).catch(()=>{clearTimeout(tmo);st('이 폰에만 저장 중','err')});
+  if(!window.claude?.use){clearTimeout(tmo);st('이 기기에 저장됨','ok')}
+  if(window.parent!==window){const b=$('hbk');b.hidden=false;b.onclick=()=>{try{window.parent.postMessage({heo:'home'},'*')}catch(x){}}}
+};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+
+</body></html>
