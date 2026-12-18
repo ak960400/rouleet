@@ -818,7 +818,7 @@ body:has(#eterm:not([hidden])) .langFab{display:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style>#heoV{position:fixed;inset:0;z-index:900;background:#121829}#heoV[hidden]{display:none}#heoF{border:0;width:100%;height:100%;display:block}body.heoon{overflow:hidden}</style>
-<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}))</script>
 </head>
 <body>
 <div class="hx" id="hx" hidden>
@@ -1341,7 +1341,7 @@ function drawWheel(svg,st,game){const Wd=st.size||svg.clientWidth,H=st.size||svg
 
 /* ---------- 화면 전환 ---------- */
 let VIEW='home';
-function show(v){try{mUp()}catch(e){}VIEW=v;document.body.classList.toggle('hxon',v==='home');$('hx').hidden=v!=='home';$('home').hidden=v!=='home';$('predict').hidden=true;{const hv=$('heoV');hv.hidden=v!=='predict';if(v==='predict'&&!$('heoF').src)$('heoF').src='heo.html';document.body.classList.toggle('heoon',v==='predict')}$('game').hidden=v!=='game';
+function show(v){try{mUp()}catch(e){}VIEW=v;document.body.classList.toggle('hxon',v==='home');$('hx').hidden=v!=='home';$('home').hidden=v!=='home';$('predict').hidden=true;{const hv=$('heoV');hv.hidden=v!=='predict';if(v==='predict'&&!$('heoF').src)$('heoF').src='heo.html?v=21';document.body.classList.toggle('heoon',v==='predict')}$('game').hidden=v!=='game';
   $('pHead').hidden=true;$('gHead').hidden=v!=='game';$('homeSub').hidden=v!=='home';$('homeBtn').hidden=v==='home';
   $('modeLbl').hidden=v==='home';$('modeLbl').textContent=v==='predict'?'허선생 데이터 분석':'게임 모드';
   if(v==='game')renderG();window.scrollTo(0,0);setTimeout(()=>window.fitTermX&&fitTermX(),0)}
