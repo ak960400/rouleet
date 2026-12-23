@@ -817,6 +817,16 @@ body:has(#eterm:not([hidden])) .langFab{display:none}
 @keyframes czfp{to{transform:scale(1.06);box-shadow:0 0 22px #ffd84a}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>.hx-fs{min-height:42px;padding:0 20px;border-radius:999px;border:1.5px solid rgba(255,216,74,.65);background:rgba(0,0,0,.35);color:#ffe58a;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}</style>
+<script>
+/* 전체 화면 켜기/끄기 (홈·게임 버튼, 분석 모드 화면에서도 같이 씀) */
+window.rtFS=function(){const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
+  const fn=el.requestFullscreen||el.webkitRequestFullscreen;if(!fn)throw 0;const p=fn.call(el,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>alert('이 브라우저는 전체 화면을 막아 두었어요. 홈 화면에 앱으로 설치해서 열어 보세요.'))}catch(e){alert('이 브라우저는 전체 화면을 막아 두었어요. 홈 화면에 앱으로 설치해서 열어 보세요.')}};
+addEventListener('DOMContentLoaded',()=>{const lab=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);document.querySelectorAll('.fsBtn').forEach(b=>b.textContent=b.classList.contains('hx-fs')?(on?'⛶ 전체 화면 끄기':'⛶ 전체 화면'):(on?'⛶ 끄기':'⛶ 전체'))};
+  document.querySelectorAll('.fsBtn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();rtFS()}));
+  ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,lab));
+  if(matchMedia('(display-mode: fullscreen)').matches)document.querySelectorAll('.hx-fs').forEach(b=>b.hidden=true)});
+</script>
 <style>#heoV{position:fixed;inset:0;z-index:900;background:#121829}#heoV[hidden]{display:none}#heoF{border:0;width:100%;height:100%;display:block}body.heoon{overflow:hidden}</style>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}))</script>
 </head>
@@ -824,17 +834,18 @@ body:has(#eterm:not([hidden])) .langFab{display:none}
 <div class="hx" id="hx" hidden>
  <div class="hx-in">
   <div class="hx-logo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#1a0a12" stroke="#ffd84a" stroke-width="3"/><circle cx="50" cy="50" r="38" fill="none" stroke="#c8102e" stroke-width="14" stroke-dasharray="6.3 6.3"/><circle cx="50" cy="50" r="38" fill="none" stroke="#111" stroke-width="14" stroke-dasharray="6.3 6.3" stroke-dashoffset="6.3"/><circle cx="50" cy="50" r="22" fill="#5a3410"/><circle cx="50" cy="50" r="7" fill="#ffd84a"/><circle cx="74" cy="30" r="4.5" fill="#fff"/></svg><h1>SMART ROULETTE</h1></div>
-  <p class="hx-sub">PREDICT · PLAY · LIVE TABLE</p>
+  <p class="hx-sub">PLAY · ANALYSIS · LIVE TABLE</p>
   <div class="hx-cards">
    <button class="hx-card pr" id="hxPredict"><svg viewBox="0 0 300 120" aria-hidden="true"><defs><linearGradient id="hxg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c8cff" stop-opacity=".5"/><stop offset="1" stop-color="#7c8cff" stop-opacity="0"/></linearGradient></defs>
      <path d="M10 95 L60 70 L100 82 L150 40 L200 55 L250 22 L290 30 L290 110 L10 110Z" fill="url(#hxg1)"/><path d="M10 95 L60 70 L100 82 L150 40 L200 55 L250 22 L290 30" fill="none" stroke="#9fb0ff" stroke-width="3"/>
      <g font-family="Oswald" font-size="15" text-anchor="middle" fill="#fff"><circle cx="150" cy="40" r="13" fill="#c8102e"/><text x="150" y="45">17</text><circle cx="250" cy="22" r="13" fill="#ffd84a"/><text x="250" y="27" fill="#241a00">2</text></g></svg>
-     <small>PREDICT</small><b>허선생 데이터 분석</b><span>예측 모드 · 섹터/영역 분석 · 유럽식/미국식 · 테이블별 기록</span><i>ENTER</i></button>
+     <small>ANALYSIS</small><b>분석 모드</b><span>실제 테이블 숫자 기록 · 패턴 알림 · 섹터/영역 점수 · 유럽식/미국식</span><i>ENTER</i></button>
    <button class="hx-card" id="hxGame"><svg viewBox="0 0 300 120" aria-hidden="true"><g transform="translate(70 60)"><circle r="54" fill="#1a0a12" stroke="#ffd84a" stroke-width="2"/><circle r="44" fill="none" stroke="#c8102e" stroke-width="16" stroke-dasharray="7 7"/><circle r="44" fill="none" stroke="#111" stroke-width="16" stroke-dasharray="7 7" stroke-dashoffset="7"/><circle r="26" fill="#5a3410"/><circle r="8" fill="#ffd84a"/><circle cx="30" cy="-30" r="5" fill="#fff"/></g>
      <g transform="translate(175 30)"><rect width="110" height="62" rx="8" fill="#11603e" stroke="#e9c46a" stroke-width="2"/><g fill="#c8102e"><rect x="8" y="8" width="18" height="14"/><rect x="48" y="8" width="18" height="14"/><rect x="28" y="26" width="18" height="14"/><rect x="68" y="26" width="18" height="14"/><rect x="8" y="44" width="18" height="12"/><rect x="88" y="44" width="16" height="12"/></g><g fill="#111"><rect x="28" y="8" width="18" height="14"/><rect x="68" y="8" width="18" height="14"/><rect x="8" y="26" width="18" height="14"/><rect x="48" y="26" width="18" height="14"/><rect x="28" y="44" width="18" height="12"/><rect x="48" y="44" width="38" height="12"/></g></g>
      <g transform="translate(205 102)"><circle r="12" fill="#c4122f" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/><circle cx="28" r="12" fill="#1d4fd8" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/><circle cx="56" r="12" fill="#1b1b1b" stroke="#ffd84a" stroke-width="3" stroke-dasharray="4 4"/></g></svg>
      <small>PLAY</small><b>게임 모드</b><span>룰렛 기계 4대 · 영역/섹타 베팅 · $1,000로 시작</span><i>ENTER</i></button>
   </div>
+  <button type="button" class="hx-fs fsBtn">⛶ 전체 화면</button>
   <p class="hx-note">가상 달러 · 현금 가치 없음</p>
  </div>
 </div>
@@ -881,9 +892,9 @@ body:has(#eterm:not([hidden])) .langFab{display:none}
           <circle cx="160" cy="45" r="15" fill="#c4122f"/><text x="160" y="51">32</text>
           <circle cx="198" cy="45" r="15" fill="#1b1b1b"/><text x="198" y="51">2</text></g>
         <rect x="24" y="80" width="252" height="50" rx="10" fill="#f4efe0"/><text x="40" y="112" font-family="Noto Sans KR" font-size="16" fill="#14201b">다음 추천</text><text x="190" y="116" font-family="Oswald" font-size="28" fill="#0e4a34">3섹타</text></svg>
-      <h3>허선생 예측 모드</h3>
-      <p>실제 룰렛에서 나온 숫자를 테이블별로 기록하면, 미국식 7개·유럽식 6개 모드와 AI 종합 점수로 다음 섹타를 보여줘요.</p>
-      <span class="go">허선생 예측 모드 입장</span>
+      <h3>분석 모드</h3>
+      <p>실제 룰렛에서 나온 숫자를 테이블별로 기록하면, 반복되는 패턴을 알려 주고 섹터·영역 점수로 흐름을 보여줘요.</p>
+      <span class="go">분석 모드 입장</span>
     </button>
     <button class="mcard" id="goGame">
       <svg viewBox="0 0 300 150" aria-hidden="true"><rect width="300" height="150" rx="14" fill="#0e4a34"/>
@@ -900,8 +911,8 @@ body:has(#eterm:not([hidden])) .langFab{display:none}
   <p class="msg" style="margin-top:14px">게임 모드의 코인은 가상 포인트이며 현금 가치가 없습니다.</p>
 </div></section>
 
-<!-- ================= 허선생 예측 모드 (heo.html) ================= -->
-<div id="heoV" hidden><iframe id="heoF" title="허선생 데이터 분석"></iframe></div>
+<!-- ================= 분석 모드 (heo.html) ================= -->
+<div id="heoV" hidden><iframe id="heoF" title="분석 모드" allow="fullscreen"></iframe></div>
 <!-- (이전 예측 모드 화면: 게임 모드 예측 계산에 쓰는 코드 때문에 남겨 둠, 화면에는 안 보임) -->
 <div id="predict" hidden>
 <section class="band"><div class="wrap">
@@ -1020,7 +1031,7 @@ body:has(#eterm:not([hidden])) .langFab{display:none}
     <div class="led"><small>BET</small><b id="eBet">$0</b></div>
     
     <div class="led win"><small>WIN</small><b id="eWin">$0</b></div>
-    <div class="cz-tb"><button class="ebtn sm" id="czWBtn" aria-label="휠 종류 바꾸기">미국식</button><button class="ebtn sm" id="czSpdBtn" aria-label="휠 속도"><b>휠</b><small>정상</small></button><button class="ebtn sm" id="czStatBtn">통계</button><button class="ebtn sm" id="czPredBtn">예측</button><button class="ebtn sm" id="czModeBtn">설정</button><button class="ebtn sm sndBtn" type="button">소리 ON</button><button class="ebtn sm langBtn" type="button" aria-label="언어">🌐 한글</button><button class="ebtn sm" id="czExit">나가기</button></div>
+    <div class="cz-tb"><button class="ebtn sm" id="czWBtn" aria-label="휠 종류 바꾸기">미국식</button><button class="ebtn sm" id="czSpdBtn" aria-label="휠 속도"><b>휠</b><small>정상</small></button><button class="ebtn sm" id="czStatBtn">통계</button><button class="ebtn sm" id="czPredBtn">예측</button><button class="ebtn sm" id="czModeBtn">설정</button><button class="ebtn sm sndBtn" type="button">소리 ON</button><button class="ebtn sm langBtn" type="button" aria-label="언어">🌐 한글</button><button class="ebtn sm fsBtn" type="button" aria-label="전체 화면">⛶ 전체</button><button class="ebtn sm" id="czExit">나가기</button></div>
   </div>
   <div class="hcrow"><button class="mbadge" id="eMach" aria-label="기계 바꾸기">BLUE</button><div class="hc hot" id="eHot"></div><div class="estat go" id="eStat" hidden>PLACE YOUR BETS</div><div class="camSlot"><button class="cz-cam" id="czCam" aria-label="휠 카메라. 누르면 스핀"><svg id="czCamW" viewBox="0 0 200 200" aria-hidden="true"></svg><svg class="tmr" viewBox="0 0 100 100" aria-hidden="true"><circle class="tb" cx="50" cy="50" r="46"/><circle id="tmrArc" cx="50" cy="50" r="46"/></svg><b class="tmrN" id="tmrN" aria-live="polite"></b><span class="live">● LIVE</span></button></div><div class="hc cold" id="eCold"></div></div>
   <div class="cz-main"><div class="cztoast" id="czToast" hidden></div><div class="czfree" id="czFree" hidden><small>NO CREDIT</small><button type="button" id="czFreeBtn">무료 충전 $1,000</button></div>
@@ -1057,7 +1068,7 @@ body:has(#eterm:not([hidden])) .langFab{display:none}
     <div class="help">
       <h4>두 가지 모드</h4>
       <ul>
-        <li><b>허선생 예측 모드</b>: 실제 룰렛에서 나온 숫자를 테이블별로 기록하면 여러 모드로 다음 섹타를 보여 줍니다. 자세한 설명은 허선생 예측 모드 안의 "도움말"에 있습니다.</li>
+        <li><b>분석 모드</b>: 실제 룰렛에서 나온 숫자를 테이블별로 기록하면 반복되는 패턴을 알려 주고 섹터·영역 점수로 흐름을 보여 줍니다. 자세한 설명은 분석 모드 아래 줄의 "사용 설명서"에 있습니다.</li>
         <li><b>게임 모드 (가로 화면)</b>: 들어가면 영역 베팅과 섹타 베팅 중 고릅니다. 가상 $1,000로 시작, 칩은 $1·$5·$10·$50·$100. 유럽식(0)과 미국식(0·00) 휠을 고를 수 있고, 모든 기능이 두 휠에 똑같이 적용됩니다. 영역 베팅은 휠 순서 트랙에서 숫자를 누르면 그 숫자 하나에, 쭉 그으면 지나간 숫자마다 하나씩 겁니다. 트랙 가운데 Voisins(17칸)·Tiers(12칸)·Orphelins(8칸)·Jeu Zéro(7칸)를 누르면 묶음의 숫자마다 칩 하나씩 겁니다(미국식은 휠 위치로 같은 모양: 0 주변 17칸, 00 양옆 12칸, 나머지 9칸(00 포함), 0 바로 주변 7칸). 섹타 베팅은 숫자판·1-12/13-24/25-36 칸을 누르거나 쭉 그어서 겁니다. 숫자 사이 경계 점을 누르면 스플릿(2개, 17:1)·스트리트(3개, 11:1)·코너(4개, 8:1)·식스라인(6개, 5:1)으로 겁니다. 스핀 속도는 빠름(약 8초)·보통(약 15초)·영상처럼(약 25초). 통계 버튼에서 HOT/COLD·빨강/검정/0·홀/짝 비율을 봅니다. 한 칸 금액이 $10·$50·$100·$500을 넘을 때마다 칸 색이 파랑·보라·금색·빨강으로 바뀝니다. SPIN(또는 위 휠 창)을 누르면 카메라 휠 창이 열려 돌아갑니다. 예측은 "예측 보기" 버튼으로 봅니다.</li><li style="display:none"><b>옛 게임 모드</b>: 가상 룰렛을 돌려 연습합니다. 코인 100만으로 시작하고, 칩은 1·10·100·1천·1만·10만·100만·1천만·1억입니다. 휠의 칸이나 베팅판의 숫자 칸을 누르면 그 숫자 하나에 걸립니다(맞으면 36배 반환). 섹타는 베팅판 위 단말기 화면(1st 12 · 2nd 12 · 3rd 12)이나 베팅판 아래 섹타 칸에서 겁니다. 섹타는 3배 반환(0·00이면 잃음). 맞히면 당첨 효과음이 나옵니다. "추천 구역에 걸기"는 추천 구역 숫자마다 칩을 하나씩 겁니다. 휠 가운데 SPIN을 누르면 베팅이 있든 없든 돌아갑니다. 결과는 매 판 무작위입니다.</li>
       </ul>
       <h4>예측 모드 사용 순서</h4>
@@ -1341,9 +1352,9 @@ function drawWheel(svg,st,game){const Wd=st.size||svg.clientWidth,H=st.size||svg
 
 /* ---------- 화면 전환 ---------- */
 let VIEW='home';
-function show(v){try{mUp()}catch(e){}VIEW=v;document.body.classList.toggle('hxon',v==='home');$('hx').hidden=v!=='home';$('home').hidden=v!=='home';$('predict').hidden=true;{const hv=$('heoV');hv.hidden=v!=='predict';if(v==='predict'&&!$('heoF').src)$('heoF').src='heo.html?v=21';document.body.classList.toggle('heoon',v==='predict')}$('game').hidden=v!=='game';
+function show(v){try{mUp()}catch(e){}VIEW=v;document.body.classList.toggle('hxon',v==='home');$('hx').hidden=v!=='home';$('home').hidden=v!=='home';$('predict').hidden=true;{const hv=$('heoV');hv.hidden=v!=='predict';if(v==='predict'&&!$('heoF').src)$('heoF').src='heo.html?v=22';document.body.classList.toggle('heoon',v==='predict')}$('game').hidden=v!=='game';
   $('pHead').hidden=true;$('gHead').hidden=v!=='game';$('homeSub').hidden=v!=='home';$('homeBtn').hidden=v==='home';
-  $('modeLbl').hidden=v==='home';$('modeLbl').textContent=v==='predict'?'허선생 데이터 분석':'게임 모드';
+  $('modeLbl').hidden=v==='home';$('modeLbl').textContent=v==='predict'?'분석 모드':'게임 모드';
   if(v==='game')renderG();window.scrollTo(0,0);setTimeout(()=>window.fitTermX&&fitTermX(),0)}
 $('goPredict').onclick=()=>show('predict');addEventListener('message',e=>{if(e.source===$('heoF').contentWindow&&e.data&&e.data.heo==='home')show('home')});$('goGame').onclick=()=>{ROOM=true;show('game')};$('homeBtn').onclick=()=>show('home');
 
