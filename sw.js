@@ -1,5 +1,5 @@
 /* 스마트 룰렛 오프라인용: 인터넷이 되면 항상 새 버전을 받고, 안 되면 저장해 둔 화면을 씀 */
-const C='rouleet-v5',CORE=['./','index.html','heo.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-mask.png'];
+const C='rouleet-v6',CORE=['./','index.html','heo.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-mask.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('rouleet-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
